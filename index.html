@@ -1,0 +1,3435 @@
+<!DOCTYPE html>
+<html lang="ru" data-color="purple" data-style="neon">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="aimpay-api-url" content="" />
+  <title>AimPay — Telegram Mini App</title>
+  <!-- Подключение Telegram WebApp SDK для работы внутри Telegram Mini App -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- Подключение Tailwind CSS для адаптивной сетки и типографики -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       1. Неоновые цветовые палитры (6 акцентов: базовый фиолетовый + 5 Pro)
+       ========================================================================= */
+    :root,
+    [data-color="purple"] {
+      --accent: #B565FF;
+      --accent-2: #7B2CBF;
+      --accent-soft: rgba(181, 101, 255, 0.14);
+      --accent-border: rgba(181, 101, 255, 0.45);
+      --accent-glow: rgba(181, 101, 255, 0.36);
+      --btn-ink: #FFFFFF;
+    }
+
+    [data-color="green"] {
+      --accent: #00FF88;
+      --accent-2: #00B862;
+      --accent-soft: rgba(0, 255, 136, 0.13);
+      --accent-border: rgba(0, 255, 136, 0.45);
+      --accent-glow: rgba(0, 255, 136, 0.34);
+      --btn-ink: #04130C;
+    }
+
+    [data-color="orange"] {
+      --accent: #FF6B00;
+      --accent-2: #D9480F;
+      --accent-soft: rgba(255, 107, 0, 0.14);
+      --accent-border: rgba(255, 107, 0, 0.45);
+      --accent-glow: rgba(255, 107, 0, 0.34);
+      --btn-ink: #160802;
+    }
+
+    [data-color="blue"] {
+      --accent: #38BDF8;
+      --accent-2: #0284C7;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-border: rgba(56, 189, 248, 0.45);
+      --accent-glow: rgba(56, 189, 248, 0.34);
+      --btn-ink: #04111A;
+    }
+
+    [data-color="pink"] {
+      --accent: #FF2E93;
+      --accent-2: #BE185D;
+      --accent-soft: rgba(255, 46, 147, 0.14);
+      --accent-border: rgba(255, 46, 147, 0.45);
+      --accent-glow: rgba(255, 46, 147, 0.35);
+      --btn-ink: #FFFFFF;
+    }
+
+    [data-color="gold"] {
+      --accent: #FACC15;
+      --accent-2: #CA8A04;
+      --accent-soft: rgba(250, 204, 21, 0.14);
+      --accent-border: rgba(250, 204, 21, 0.45);
+      --accent-glow: rgba(250, 204, 21, 0.34);
+      --btn-ink: #171202;
+    }
+
+    /* =========================================================================
+       2. Стили тем оформления (Глубокий неон + 3 стиля Pro)
+       ========================================================================= */
+    :root,
+    [data-style="neon"] {
+      --bg-app: #09080F;
+      --bg-surface: #12101E;
+      --bg-surface-2: #1A162B;
+      --bg-input: #0D0B16;
+      --text-main: #F8F6FF;
+      --text-sub: #ABA3C7;
+      --text-muted: #6E668D;
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --card-blur: none;
+      --shell-bg-image: none;
+    }
+
+    [data-style="glass"] {
+      --bg-app: #0A0B14;
+      --bg-surface: rgba(24, 22, 42, 0.76);
+      --bg-surface-2: rgba(33, 30, 56, 0.9);
+      --bg-input: rgba(11, 10, 22, 0.68);
+      --text-main: #FFFFFF;
+      --text-sub: #B7B2D6;
+      --text-muted: #767099;
+      --border-hairline: rgba(255, 255, 255, 0.14);
+      --card-blur: blur(14px);
+      --shell-bg-image: radial-gradient(circle at 15% 12%, var(--accent-soft), transparent 46%),
+                        radial-gradient(circle at 85% 78%, var(--accent-soft), transparent 50%);
+    }
+
+    [data-style="oled"] {
+      --bg-app: #000000;
+      --bg-surface: #060608;
+      --bg-surface-2: #0D0D12;
+      --bg-input: #030304;
+      --text-main: #FFFFFF;
+      --text-sub: #9CA3AF;
+      --text-muted: #5A606E;
+      --border-hairline: rgba(255, 255, 255, 0.11);
+      --card-blur: none;
+      --shell-bg-image: none;
+    }
+
+    [data-style="gradient"] {
+      --bg-app: #090712;
+      --bg-surface: linear-gradient(155deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015));
+      --bg-surface-2: #181429;
+      --bg-input: rgba(7, 6, 15, 0.78);
+      --text-main: #FAF8FF;
+      --text-sub: #B4ACD1;
+      --text-muted: #726A91;
+      --border-hairline: var(--accent-border);
+      --card-blur: blur(8px);
+      --shell-bg-image: radial-gradient(ellipse at top, var(--accent-soft), transparent 62%);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #050408;
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    #app-shell {
+      background-color: var(--bg-app);
+      background-image: var(--shell-bg-image);
+    }
+
+    .surface-card {
+      background: var(--bg-surface);
+      backdrop-filter: var(--card-blur);
+      -webkit-backdrop-filter: var(--card-blur);
+      border: 1px solid var(--border-hairline);
+      border-radius: 18px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .surface-card-neon {
+      background: var(--bg-surface);
+      backdrop-filter: var(--card-blur);
+      -webkit-backdrop-filter: var(--card-blur);
+      border: 1px solid var(--accent-border);
+      border-radius: 18px;
+      box-shadow: 0 0 26px -5px var(--accent-glow);
+    }
+
+    .btn-neon {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: var(--btn-ink);
+      box-shadow: 0 0 20px -2px var(--accent-glow);
+      transition: transform 0.12s ease, filter 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-neon:hover:not(:disabled) {
+      filter: brightness(1.07);
+    }
+
+    .btn-neon:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn-neon:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .progress-neon-bar {
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+      box-shadow: 0 0 12px var(--accent-glow);
+      transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .scroll-thin::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .scroll-thin::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .scroll-thin::-webkit-scrollbar-thumb {
+      background: var(--accent-border);
+      border-radius: 999px;
+    }
+
+    @keyframes tabEnter {
+      from {
+        opacity: 0;
+        transform: translateY(5px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .tab-enter {
+      animation: tabEnter 0.16s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen w-full flex items-center justify-center sm:p-4">
+  <!-- Мобильный контейнер Telegram Mini App -->
+  <div
+    id="app-shell"
+    class="w-full max-w-[480px] h-screen sm:h-[852px] sm:max-h-[94vh] flex flex-col relative sm:rounded-[32px] sm:border overflow-hidden"
+    style="border-color: var(--border-hairline); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);"
+  >
+    <!-- Верхняя шапка с неоновым логотипом цель-молния -->
+    <header
+      class="px-4 pt-3.5 pb-3 flex items-center justify-between gap-2 border-b shrink-0 z-20"
+      style="background: var(--bg-surface); backdrop-filter: var(--card-blur); border-color: var(--border-hairline);"
+    >
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div
+          class="w-9 h-9 rounded-2xl flex items-center justify-center shrink-0"
+          style="background-color: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); box-shadow: 0 0 14px -2px var(--accent-glow);"
+        >
+          <!-- Неоновый логотип: прицел-цель и молния -->
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8" stroke-dasharray="38 8" />
+            <path d="M12 2.5V5M12 19V21.5M2.5 12H5M19 12H21.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            <path d="M13.2 6.8L9.2 12.4H12.2L10.8 17.2L14.8 11.6H11.8L13.2 6.8Z" fill="currentColor" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-[15px] font-bold tracking-tight truncate">AimPay</h1>
+            <span
+              id="pro-status-pill"
+              class="hidden text-[10px] font-extrabold px-1.5 py-0.5 rounded-md uppercase tracking-wider shrink-0"
+              style="background-color: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border);"
+            >
+              PRO
+            </span>
+          </div>
+          <p id="header-caption" class="text-[11px] truncate" style="color: var(--text-sub);">
+            Автораспределение поступлений по целям
+          </p>
+        </div>
+      </div>
+
+      <!-- Сводка баланса целей в шапке -->
+      <div class="text-right shrink-0">
+        <div class="text-[10px] uppercase tracking-wider" style="color: var(--text-muted);">В целях</div>
+        <div id="header-total-balance" class="text-xs font-extrabold tabular-nums" style="color: var(--accent);">
+          0 ₽
+        </div>
+      </div>
+    </header>
+
+    <!-- Всплывающее уведомление -->
+    <div
+      id="toast-host"
+      class="pointer-events-none fixed sm:absolute top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-[420px] transition-all duration-200 opacity-0 -translate-y-2"
+    >
+      <div
+        class="px-3.5 py-2.5 rounded-2xl text-xs font-semibold flex items-center justify-between gap-2"
+        style="background-color: var(--bg-surface-2); color: var(--text-main); border: 1px solid var(--accent-border); box-shadow: 0 10px 26px rgba(0,0,0,0.55), 0 0 18px -4px var(--accent-glow);"
+      >
+        <span id="toast-text" class="leading-snug">Готово</span>
+        <span id="toast-badge" class="shrink-0 font-extrabold" style="color: var(--accent);">✓</span>
+      </div>
+    </div>
+
+    <!-- Прокручиваемая рабочая область -->
+    <main
+      id="main-viewport"
+      class="flex-1 overflow-y-auto scroll-thin px-4 pt-3.5 pb-6 space-y-3.5"
+    ></main>
+
+    <!-- Нижний таббар (5 вкладок) -->
+    <nav
+      aria-label="Вкладки приложения"
+      class="shrink-0 grid grid-cols-5 gap-1 px-1.5 pt-1.5 pb-2 border-t z-20"
+      style="background: var(--bg-surface); backdrop-filter: var(--card-blur); border-color: var(--border-hairline);"
+    >
+      <button
+        type="button"
+        data-action="switch-tab"
+        data-tab="home"
+        data-nav-tab="home"
+        class="flex flex-col items-center justify-center py-1.5 rounded-xl gap-0.5 transition"
+      >
+        <span class="text-base leading-none">🏠</span>
+        <span class="text-[10px] font-semibold tracking-tight">Главная</span>
+      </button>
+
+      <button
+        type="button"
+        data-action="switch-tab"
+        data-tab="goals"
+        data-nav-tab="goals"
+        class="flex flex-col items-center justify-center py-1.5 rounded-xl gap-0.5 transition"
+      >
+        <span class="text-base leading-none">🎯</span>
+        <span class="text-[10px] font-semibold tracking-tight">Цели</span>
+      </button>
+
+      <button
+        type="button"
+        data-action="switch-tab"
+        data-tab="settings"
+        data-nav-tab="settings"
+        class="flex flex-col items-center justify-center py-1.5 rounded-xl gap-0.5 transition"
+      >
+        <span class="text-base leading-none">⚙️</span>
+        <span class="text-[10px] font-semibold tracking-tight">Настройки</span>
+      </button>
+
+      <button
+        type="button"
+        data-action="switch-tab"
+        data-tab="history"
+        data-nav-tab="history"
+        class="flex flex-col items-center justify-center py-1.5 rounded-xl gap-0.5 transition"
+      >
+        <span class="text-base leading-none">📜</span>
+        <span class="text-[10px] font-semibold tracking-tight">История</span>
+      </button>
+
+      <button
+        type="button"
+        data-action="switch-tab"
+        data-tab="pro"
+        data-nav-tab="pro"
+        class="flex flex-col items-center justify-center py-1.5 rounded-xl gap-0.5 transition"
+      >
+        <span class="text-base leading-none">⭐</span>
+        <span class="text-[10px] font-semibold tracking-tight">Pro</span>
+      </button>
+    </nav>
+
+    <!-- Модальное окно -->
+    <div
+      id="modal-overlay"
+      class="hidden fixed sm:absolute inset-0 z-40 flex items-end sm:items-center justify-center p-3"
+      style="background-color: rgba(4, 3, 10, 0.78); backdrop-filter: blur(5px);"
+    >
+      <div
+        id="modal-dialog"
+        role="dialog"
+        aria-modal="true"
+        class="w-full max-w-[432px] rounded-3xl p-4 space-y-3.5 max-h-[88vh] overflow-y-auto scroll-thin tab-enter"
+        style="background-color: var(--bg-surface-2); border: 1px solid var(--accent-border); box-shadow: 0 18px 42px rgba(0,0,0,0.75), 0 0 26px -4px var(--accent-glow);"
+      ></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. Версионирование схемы, безопасное хранилище и синхронизация по user.id
+         ===================================================================== */
+      const STATE_SCHEMA_VERSION = 4;
+      const STORAGE_KEY = 'aimpay_tma_state_v4';
+      const FREE_ACTIVE_GOALS_LIMIT = 3;
+      const TRIAL_DURATION_MS = 24 * 60 * 60 * 1000; // 1 день (24 часа)
+      const SYNC_DEBOUNCE_MS = 450;
+      const memoryFallbackStorage = new Map();
+      let storageWarningShown = false;
+      let remoteSyncTimer = null;
+      let isApplyingRemoteState = false;
+
+      /**
+       * Читает данные из localStorage при наличии доступа или из Map-фолбэка.
+       */
+      function safeGet(key) {
+        try {
+          if (window.localStorage) {
+            return window.localStorage.getItem(key);
+          }
+        } catch (_) {
+          if (!storageWarningShown) {
+            storageWarningShown = true;
+            setTimeout(() => showToast('Хранилище ограничено: данные хранятся в сессии', 'ℹ'), 150);
+          }
+        }
+        return memoryFallbackStorage.has(key) ? memoryFallbackStorage.get(key) : null;
+      }
+
+      /**
+       * Записывает данные в Map-фолбэк и пытается сохранить в localStorage.
+       */
+      function safeSet(key, val) {
+        memoryFallbackStorage.set(key, String(val));
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(key, String(val));
+            return true;
+          }
+        } catch (_) {
+          if (!storageWarningShown) {
+            storageWarningShown = true;
+            setTimeout(() => showToast('Хранилище ограничено: данные хранятся в сессии', 'ℹ'), 150);
+          }
+        }
+        return false;
+      }
+
+      /**
+       * Возвращает базовый URL сервера синхронизации по user.id или null, если не задан.
+       */
+      function getSyncApiBaseUrl() {
+        try {
+          if (typeof window.AIMPAY_API_URL === 'string' && window.AIMPAY_API_URL.trim()) {
+            return window.AIMPAY_API_URL.trim().replace(/\/+$/, '');
+          }
+        } catch (_) {}
+        try {
+          const meta = document.querySelector('meta[name="aimpay-api-url"]');
+          const content = meta && typeof meta.content === 'string' ? meta.content.trim() : '';
+          if (content) {
+            return content.replace(/\/+$/, '');
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      /**
+       * Безопасно извлекает initData из Telegram.WebApp.
+       */
+      function getTelegramInitData() {
+        try {
+          const tg = window.Telegram && window.Telegram.WebApp;
+          if (tg && typeof tg.initData === 'string' && tg.initData.trim()) {
+            return tg.initData.trim();
+          }
+        } catch (_) {}
+        return '';
+      }
+
+      /**
+       * Безопасно извлекает числовой/строковый Telegram user.id из initDataUnsafe.
+       */
+      function getTelegramUserId() {
+        try {
+          const tg = window.Telegram && window.Telegram.WebApp;
+          const userId = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id;
+          return userId !== undefined && userId !== null ? String(userId) : '';
+        } catch (_) {
+          return '';
+        }
+      }
+
+      /* =====================================================================
+         2. Справочники тем, цветов, режимов и тарифов
+         ===================================================================== */
+      const STYLE_THEMES = [
+        { id: 'neon', title: 'Глубокий неон', desc: 'Базовый контрастный стиль', pro: false },
+        { id: 'glass', title: 'Кибер-стекло', desc: 'Полупрозрачные карточки и свечение', pro: true },
+        { id: 'oled', title: 'Ультра-тёмный OLED', desc: 'Абсолютно чёрный фон #000', pro: true },
+        { id: 'gradient', title: 'Неоновый градиент', desc: 'Мягкие переливы и контуры', pro: true }
+      ];
+
+      const NEON_COLORS = [
+        { id: 'purple', title: 'Чёрно-фиолетовый', hex: '#B565FF', pro: false },
+        { id: 'green', title: 'Чёрно-зелёный', hex: '#00FF88', pro: true },
+        { id: 'orange', title: 'Чёрно-оранжевый', hex: '#FF6B00', pro: true },
+        { id: 'blue', title: 'Чёрно-голубой', hex: '#38BDF8', pro: true },
+        { id: 'pink', title: 'Малиново-розовый', hex: '#FF2E93', pro: true },
+        { id: 'gold', title: 'Золотой неон', hex: '#FACC15', pro: true }
+      ];
+
+      const PRIORITIES = {
+        high: {
+          key: 'high',
+          label: 'Высокий',
+          bg: 'rgba(244, 63, 94, 0.15)',
+          color: '#FB7185',
+          border: 'rgba(244, 63, 94, 0.35)'
+        },
+        medium: {
+          key: 'medium',
+          label: 'Средний',
+          bg: 'rgba(250, 204, 21, 0.14)',
+          color: '#FACC15',
+          border: 'rgba(250, 204, 21, 0.35)'
+        },
+        low: {
+          key: 'low',
+          label: 'Низкий',
+          bg: 'rgba(56, 189, 248, 0.15)',
+          color: '#38BDF8',
+          border: 'rgba(56, 189, 248, 0.35)'
+        }
+      };
+
+      const FREE_MODES = [
+        {
+          id: 'base',
+          name: 'Базовый',
+          desc: 'Сбалансированный рост',
+          priorities: { high: 50, medium: 30, low: 20 }
+        },
+        {
+          id: 'savings',
+          name: 'Накопление',
+          desc: 'Упор на главные цели',
+          priorities: { high: 65, medium: 25, low: 10 }
+        }
+      ];
+
+      const TARIFFS = [
+        {
+          id: '1m',
+          period: '1 месяц',
+          stars: 249,
+          discountBadge: null,
+          subtitle: 'Базовый доступ ко всем Pro-функциям'
+        },
+        {
+          id: '3m',
+          period: '3 месяца',
+          stars: 699,
+          discountBadge: 'Скидка -7%',
+          subtitle: 'Оптимально на квартал'
+        },
+        {
+          id: '6m',
+          period: '6 месяцев',
+          stars: 1299,
+          discountBadge: 'Скидка -14%',
+          subtitle: 'Полгода системного контроля'
+        },
+        {
+          id: '1y',
+          period: '1 год',
+          stars: 2299,
+          discountBadge: 'Скидка -23%',
+          subtitle: 'Максимальная выгода на 12 месяцев'
+        }
+      ];
+
+      const EMOJIS = ['🛡️', '✈️', '🚗', '🏠', '💻', '📈', '🎓', '💎', '🩺', '🎁'];
+      const SOURCES = ['Зарплата', 'Фриланс', 'Перевод', 'Премия'];
+      const PRESETS = [1000, 5000, 10000, 25000];
+      const CURRENCIES = ['₽', '$', '€', '₸'];
+
+      function createDefaultState() {
+        const now = Date.now();
+        return {
+          schemaVersion: STATE_SCHEMA_VERSION,
+          updatedAt: 0,
+          activeTab: 'home',
+          isPro: false,
+          proPlanLabel: null,
+          proTrialEndsAt: null,
+          preTrialSnapshot: null,
+          selectedTariffId: '3m',
+          draftAmount: '5000',
+          draftSource: 'Зарплата',
+          manualOverrides: {},
+          goalsFilter: 'active',
+          historyFilter: 'all',
+          activeModeId: 'base',
+          settings: {
+            styleTheme: 'neon',
+            colorTheme: 'purple',
+            currency: '₽',
+            haptic: true,
+            smartSpillover: true,
+            fixedReserveEnabled: false,
+            fixedReserveAmount: 0,
+            priorities: {
+              high: 50,
+              medium: 30,
+              low: 20
+            }
+          },
+          goals: [
+            {
+              id: 'g-safety',
+              title: 'Подушка безопасности',
+              emoji: '🛡️',
+              priority: 'high',
+              current: 135000,
+              target: 300000,
+              archived: false
+            },
+            {
+              id: 'g-vacation',
+              title: 'Отпуск мечты',
+              emoji: '✈️',
+              priority: 'medium',
+              current: 136000,
+              target: 200000,
+              archived: false
+            },
+            {
+              id: 'g-car',
+              title: 'Новый автомобиль',
+              emoji: '🚗',
+              priority: 'low',
+              current: 110000,
+              target: 500000,
+              archived: false
+            }
+          ],
+          history: [
+            {
+              id: 'tx-101',
+              kind: 'distribution',
+              source: 'Зарплата',
+              amount: 100000,
+              timestamp: now - 1000 * 60 * 60 * 28,
+              items: [
+                { goalId: 'g-safety', goalTitle: 'Подушка безопасности', emoji: '🛡️', delta: 50000 },
+                { goalId: 'g-vacation', goalTitle: 'Отпуск мечты', emoji: '✈️', delta: 30000 },
+                { goalId: 'g-car', goalTitle: 'Новый автомобиль', emoji: '🚗', delta: 20000 }
+              ]
+            },
+            {
+              id: 'tx-102',
+              kind: 'distribution',
+              source: 'Фриланс',
+              amount: 30000,
+              timestamp: now - 1000 * 60 * 60 * 74,
+              items: [
+                { goalId: 'g-safety', goalTitle: 'Подушка безопасности', emoji: '🛡️', delta: 15000 },
+                { goalId: 'g-vacation', goalTitle: 'Отпуск мечты', emoji: '✈️', delta: 9000 },
+                { goalId: 'g-car', goalTitle: 'Новый автомобиль', emoji: '🚗', delta: 6000 }
+              ]
+            },
+            {
+              id: 'tx-103',
+              kind: 'withdraw',
+              source: 'Бронь авиабилетов • Отпуск мечты',
+              amount: 24000,
+              timestamp: now - 1000 * 60 * 60 * 115,
+              items: [
+                { goalId: 'g-vacation', goalTitle: 'Отпуск мечты', emoji: '✈️', delta: -24000 }
+              ]
+            }
+          ]
+        };
+      }
+
+      /**
+       * Безопасно объединяет сохранённое состояние с defaultState по схеме версии.
+       */
+      function mergeState(rawParsed) {
+        const base = createDefaultState();
+        if (!rawParsed || typeof rawParsed !== 'object') return base;
+
+        const validTabs = ['home', 'goals', 'settings', 'history', 'pro'];
+        const activeTab = validTabs.includes(rawParsed.activeTab) ? rawParsed.activeTab : base.activeTab;
+
+        const rawSettings = rawParsed.settings && typeof rawParsed.settings === 'object' ? rawParsed.settings : {};
+        const rawPrio = rawSettings.priorities && typeof rawSettings.priorities === 'object' ? rawSettings.priorities : {};
+
+        const styleTheme = STYLE_THEMES.some((s) => s.id === rawSettings.styleTheme)
+          ? rawSettings.styleTheme
+          : base.settings.styleTheme;
+        const colorTheme = NEON_COLORS.some((c) => c.id === rawSettings.colorTheme)
+          ? rawSettings.colorTheme
+          : base.settings.colorTheme;
+        const currency = CURRENCIES.includes(rawSettings.currency) ? rawSettings.currency : base.settings.currency;
+
+        const safeGoals = Array.isArray(rawParsed.goals)
+          ? rawParsed.goals
+              .filter((g) => g && typeof g === 'object')
+              .map((g, i) => ({
+                id: typeof g.id === 'string' && g.id.trim() ? g.id : `g-restored-${i}`,
+                title: typeof g.title === 'string' && g.title.trim() ? g.title.trim() : `Цель ${i + 1}`,
+                emoji: typeof g.emoji === 'string' && g.emoji.trim() ? g.emoji : '🎯',
+                priority: PRIORITIES[g.priority] ? g.priority : 'medium',
+                current: Math.max(0, Number(g.current) || 0),
+                target: Math.max(0, Number(g.target) || 0),
+                archived: Boolean(g.archived)
+              }))
+          : base.goals;
+
+        const safeHistory = Array.isArray(rawParsed.history)
+          ? rawParsed.history
+              .filter((tx) => tx && typeof tx === 'object')
+              .map((tx, i) => ({
+                id: typeof tx.id === 'string' && tx.id.trim() ? tx.id : `tx-restored-${i}`,
+                kind: ['distribution', 'withdraw', 'adjustment'].includes(tx.kind) ? tx.kind : 'distribution',
+                source: typeof tx.source === 'string' ? tx.source : 'Операция',
+                amount: Math.max(0, Number(tx.amount) || 0),
+                timestamp: Number.isFinite(Number(tx.timestamp)) ? Number(tx.timestamp) : Date.now(),
+                items: Array.isArray(tx.items)
+                  ? tx.items
+                      .filter((it) => it && typeof it === 'object')
+                      .map((it) => ({
+                        goalId: String(it.goalId || ''),
+                        goalTitle: String(it.goalTitle || 'Цель'),
+                        emoji: String(it.emoji || '🎯'),
+                        delta: Number(it.delta) || 0
+                      }))
+                  : []
+              }))
+          : base.history;
+
+        const safeOverrides = {};
+        if (rawParsed.manualOverrides && typeof rawParsed.manualOverrides === 'object') {
+          Object.keys(rawParsed.manualOverrides).forEach((k) => {
+            const v = Math.floor(Number(rawParsed.manualOverrides[k]));
+            if (Number.isFinite(v) && v >= 0) {
+              safeOverrides[k] = v;
+            }
+          });
+        }
+
+        const trialEnds =
+          rawParsed.proTrialEndsAt !== null &&
+          rawParsed.proTrialEndsAt !== undefined &&
+          Number.isFinite(Number(rawParsed.proTrialEndsAt))
+            ? Number(rawParsed.proTrialEndsAt)
+            : null;
+
+        const snap =
+          rawParsed.preTrialSnapshot && typeof rawParsed.preTrialSnapshot === 'object'
+            ? {
+                styleTheme: STYLE_THEMES.some((s) => s.id === rawParsed.preTrialSnapshot.styleTheme)
+                  ? rawParsed.preTrialSnapshot.styleTheme
+                  : 'neon',
+                colorTheme: NEON_COLORS.some((c) => c.id === rawParsed.preTrialSnapshot.colorTheme)
+                  ? rawParsed.preTrialSnapshot.colorTheme
+                  : 'purple',
+                activeModeId: rawParsed.preTrialSnapshot.activeModeId === 'savings' ? 'savings' : 'base',
+                priorities: {
+                  high: Math.max(0, Math.min(100, Number(rawParsed.preTrialSnapshot.priorities?.high) || 50)),
+                  medium: Math.max(0, Math.min(100, Number(rawParsed.preTrialSnapshot.priorities?.medium) || 30)),
+                  low: Math.max(0, Math.min(100, Number(rawParsed.preTrialSnapshot.priorities?.low) || 20))
+                }
+              }
+            : null;
+
+        const updatedAt = Number.isFinite(Number(rawParsed.updatedAt)) ? Number(rawParsed.updatedAt) : 0;
+
+        return {
+          ...base,
+          schemaVersion: STATE_SCHEMA_VERSION,
+          updatedAt,
+          activeTab,
+          isPro: Boolean(rawParsed.isPro),
+          proPlanLabel: typeof rawParsed.proPlanLabel === 'string' ? rawParsed.proPlanLabel : null,
+          proTrialEndsAt: trialEnds,
+          preTrialSnapshot: snap,
+          selectedTariffId: TARIFFS.some((t) => t.id === rawParsed.selectedTariffId)
+            ? rawParsed.selectedTariffId
+            : base.selectedTariffId,
+          draftAmount: String(rawParsed.draftAmount ?? base.draftAmount).replace(/\D+/g, ''),
+          draftSource: typeof rawParsed.draftSource === 'string' ? rawParsed.draftSource : base.draftSource,
+          manualOverrides: safeOverrides,
+          goalsFilter: rawParsed.goalsFilter === 'archived' ? 'archived' : 'active',
+          historyFilter: ['all', 'distribution', 'withdraw', 'adjustment'].includes(rawParsed.historyFilter)
+            ? rawParsed.historyFilter
+            : 'all',
+          activeModeId: ['base', 'savings', 'custom'].includes(rawParsed.activeModeId)
+            ? rawParsed.activeModeId
+            : base.activeModeId,
+          settings: {
+            styleTheme,
+            colorTheme,
+            currency,
+            haptic: rawSettings.haptic !== undefined ? Boolean(rawSettings.haptic) : base.settings.haptic,
+            smartSpillover:
+              rawSettings.smartSpillover !== undefined ? Boolean(rawSettings.smartSpillover) : base.settings.smartSpillover,
+            fixedReserveEnabled: Boolean(rawSettings.fixedReserveEnabled),
+            fixedReserveAmount: Math.max(0, Math.floor(Number(rawSettings.fixedReserveAmount) || 0)),
+            priorities: {
+              high: Math.max(0, Math.min(100, Number(rawPrio.high) ?? base.settings.priorities.high)),
+              medium: Math.max(0, Math.min(100, Number(rawPrio.medium) ?? base.settings.priorities.medium)),
+              low: Math.max(0, Math.min(100, Number(rawPrio.low) ?? base.settings.priorities.low))
+            }
+          },
+          goals: safeGoals,
+          history: safeHistory
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = safeGet(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          return mergeState(JSON.parse(raw));
+        } catch (_) {
+          return createDefaultState();
+        }
+      }
+
+      let appState = loadState();
+      let toastTimer = null;
+      let trialTicker = null;
+
+      /**
+       * Отправляет актуальное состояние на сервер по user.id (PUT /api/state) с debounce 450мс.
+       */
+      function scheduleRemoteSync() {
+        if (isApplyingRemoteState) return;
+        const baseUrl = getSyncApiBaseUrl();
+        const initData = getTelegramInitData();
+        if (!baseUrl || !initData) return;
+
+        if (remoteSyncTimer) clearTimeout(remoteSyncTimer);
+        remoteSyncTimer = setTimeout(async () => {
+          try {
+            const payloadState = {
+              ...appState,
+              schemaVersion: STATE_SCHEMA_VERSION,
+              updatedAt: Number(appState.updatedAt) || Date.now(),
+              telegramUserId: getTelegramUserId() || undefined
+            };
+            await fetch(`${baseUrl}/api/state`, {
+              method: 'PUT',
+              headers: {
+                'Content-Type': 'application/json',
+                'x-telegram-init-data': initData
+              },
+              body: JSON.stringify({ state: payloadState })
+            });
+          } catch (_) {
+            // Тихий фолбэк при отсутствии сети или недоступном сервере
+          }
+        }, SYNC_DEBOUNCE_MS);
+      }
+
+      /**
+       * Загружает состояние с сервера по user.id (GET /api/state) и применяет, если оно новее локального.
+       */
+      async function syncStateFromServerOnStart() {
+        const baseUrl = getSyncApiBaseUrl();
+        const initData = getTelegramInitData();
+        if (!baseUrl || !initData) return;
+
+        try {
+          const res = await fetch(`${baseUrl}/api/state`, {
+            method: 'GET',
+            headers: {
+              'x-telegram-init-data': initData
+            }
+          });
+          if (!res || !res.ok) return;
+
+          const data = await res.json();
+          if (!data || !data.ok || !data.hasRemoteState || !data.state || typeof data.state !== 'object') {
+            return;
+          }
+
+          const remoteUpdatedAt = Math.max(
+            Number(data.updatedAt) || 0,
+            Number(data.state.updatedAt) || 0
+          );
+          const localUpdatedAt = Number(appState.updatedAt) || 0;
+
+          if (remoteUpdatedAt > localUpdatedAt) {
+            isApplyingRemoteState = true;
+            appState = mergeState({
+              ...data.state,
+              updatedAt: remoteUpdatedAt
+            });
+            safeSet(STORAGE_KEY, JSON.stringify(appState));
+            checkTrialExpiration(true);
+            renderApp();
+            isApplyingRemoteState = false;
+          }
+        } catch (_) {
+          isApplyingRemoteState = false;
+          // Тихий фолбэк при офлайне или недоступном API
+        }
+      }
+
+      function persistState(touchTimestamp = true) {
+        if (touchTimestamp && !isApplyingRemoteState) {
+          appState.updatedAt = Date.now();
+        }
+        try {
+          safeSet(STORAGE_KEY, JSON.stringify(appState));
+        } catch (_) {}
+        scheduleRemoteSync();
+      }
+
+      /* =====================================================================
+         3. 1-дневный тест Pro с сохранением и восстановлением настроек
+         ===================================================================== */
+      function hasActivePro() {
+        if (appState.isPro) return true;
+        if (appState.proTrialEndsAt && Date.now() < appState.proTrialEndsAt) {
+          return true;
+        }
+        return false;
+      }
+
+      function isTrialCurrentlyActive() {
+        return !appState.isPro && Boolean(appState.proTrialEndsAt && Date.now() < appState.proTrialEndsAt);
+      }
+
+      function formatCountdown(msRemaining) {
+        const totalSec = Math.max(0, Math.floor(msRemaining / 1000));
+        const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+        const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+        const s = String(totalSec % 60).padStart(2, '0');
+        return `${h}:${m}:${s}`;
+      }
+
+      function rollbackExpiredTrial(silent = false) {
+        const snap = appState.preTrialSnapshot;
+        appState.proTrialEndsAt = null;
+        appState.preTrialSnapshot = null;
+
+        if (snap && typeof snap === 'object') {
+          appState.settings.styleTheme = snap.styleTheme || 'neon';
+          appState.settings.colorTheme = snap.colorTheme || 'purple';
+          appState.activeModeId = snap.activeModeId === 'savings' ? 'savings' : 'base';
+          const modeObj = FREE_MODES.find((m) => m.id === appState.activeModeId) || FREE_MODES[0];
+          appState.settings.priorities = snap.priorities
+            ? { ...snap.priorities }
+            : { ...modeObj.priorities };
+        } else {
+          appState.settings.styleTheme = 'neon';
+          appState.settings.colorTheme = 'purple';
+          appState.activeModeId = 'base';
+          appState.settings.priorities = { high: 50, medium: 30, low: 20 };
+        }
+
+        const styleDef = STYLE_THEMES.find((s) => s.id === appState.settings.styleTheme);
+        if (!styleDef || styleDef.pro) appState.settings.styleTheme = 'neon';
+
+        const colorDef = NEON_COLORS.find((c) => c.id === appState.settings.colorTheme);
+        if (!colorDef || colorDef.pro) appState.settings.colorTheme = 'purple';
+
+        if (appState.activeModeId !== 'base' && appState.activeModeId !== 'savings') {
+          appState.activeModeId = 'base';
+          appState.settings.priorities = { high: 50, medium: 30, low: 20 };
+        }
+
+        let activeSeen = 0;
+        appState.goals.forEach((g) => {
+          if (!g.archived) {
+            activeSeen += 1;
+            if (activeSeen > FREE_ACTIVE_GOALS_LIMIT) {
+              g.archived = true;
+            }
+          }
+        });
+
+        appState.manualOverrides = {};
+        persistState(true);
+
+        if (!silent) {
+          renderApp();
+          showToast('Тест Pro (1 день) завершён — настройки возвращены к исходным', '↺');
+        }
+      }
+
+      function checkTrialExpiration(silent = false) {
+        if (!appState.isPro && appState.proTrialEndsAt && Date.now() >= appState.proTrialEndsAt) {
+          rollbackExpiredTrial(silent);
+          return true;
+        }
+        return false;
+      }
+
+      function startOneDayProTrial() {
+        if (hasActivePro()) return;
+
+        appState.preTrialSnapshot = {
+          styleTheme: appState.settings.styleTheme,
+          colorTheme: appState.settings.colorTheme,
+          activeModeId: appState.activeModeId,
+          priorities: { ...appState.settings.priorities }
+        };
+        appState.proTrialEndsAt = Date.now() + TRIAL_DURATION_MS;
+        persistState(true);
+        haptic('notification', 'success');
+        renderApp();
+        showToast('Тестовый доступ Pro активирован на 1 день (24 часа)!', '⭐');
+      }
+
+      function startTrialCountdownTicker() {
+        if (trialTicker) clearInterval(trialTicker);
+        trialTicker = setInterval(() => {
+          try {
+            if (checkTrialExpiration(false)) return;
+            if (isTrialCurrentlyActive()) {
+              const timerEl = document.getElementById('trial-countdown-value');
+              if (timerEl && appState.proTrialEndsAt) {
+                timerEl.textContent = formatCountdown(appState.proTrialEndsAt - Date.now());
+              }
+            }
+          } catch (_) {}
+        }, 1000);
+      }
+
+      /* =====================================================================
+         4. Форматирование, уведомления, темы и виброотклик
+         ===================================================================== */
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatMoney(amount, withCurrency = true) {
+        const clean = Math.round(Number(amount) || 0);
+        const sign = clean < 0 ? '−' : '';
+        const abs = Math.abs(clean).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        return withCurrency ? `${sign}${abs} ${appState.settings.currency}` : `${sign}${abs}`;
+      }
+
+      function formatFullDateTime(ts) {
+        try {
+          return new Date(ts).toLocaleString('ru-RU', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function showToast(text, badge = '✓') {
+        const host = document.getElementById('toast-host');
+        const textEl = document.getElementById('toast-text');
+        const badgeEl = document.getElementById('toast-badge');
+        if (!host || !textEl || !badgeEl) return;
+
+        textEl.textContent = text;
+        badgeEl.textContent = badge;
+        host.classList.remove('opacity-0', '-translate-y-2');
+        host.classList.add('opacity-100', 'translate-y-0');
+
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          host.classList.remove('opacity-100', 'translate-y-0');
+          host.classList.add('opacity-0', '-translate-y-2');
+        }, 2600);
+      }
+
+      function haptic(kind = 'impact', style = 'light') {
+        if (!appState.settings.haptic) return;
+        try {
+          const hf = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback;
+          if (!hf) return;
+          if (kind === 'notification' && typeof hf.notificationOccurred === 'function') {
+            hf.notificationOccurred(style);
+          } else if (kind === 'selection' && typeof hf.selectionChanged === 'function') {
+            hf.selectionChanged();
+          } else if (typeof hf.impactOccurred === 'function') {
+            hf.impactOccurred(style);
+          }
+        } catch (_) {}
+      }
+
+      function applyVisualThemes() {
+        const colorValid = NEON_COLORS.some((c) => c.id === appState.settings.colorTheme);
+        const styleValid = STYLE_THEMES.some((s) => s.id === appState.settings.styleTheme);
+        document.documentElement.setAttribute('data-color', colorValid ? appState.settings.colorTheme : 'purple');
+        document.documentElement.setAttribute('data-style', styleValid ? appState.settings.styleTheme : 'neon');
+      }
+
+      /* =====================================================================
+         5. Калькулятор распределения (режим фикс-резерва + остаток %, перелив >100%, правки)
+         ===================================================================== */
+      function getActiveGoals() {
+        return appState.goals.filter((g) => !g.archived);
+      }
+
+      function getDistributablePool(rawAmount) {
+        const totalInput = Math.max(0, Math.floor(Number(rawAmount) || 0));
+        if (hasActivePro() && appState.settings.fixedReserveEnabled) {
+          const reserve = Math.max(0, Math.floor(Number(appState.settings.fixedReserveAmount) || 0));
+          return Math.max(0, totalInput - reserve);
+        }
+        return totalInput;
+      }
+
+      function computeDistribution(rawAmount) {
+        const totalInput = getDistributablePool(rawAmount);
+        const activeGoals = getActiveGoals();
+        if (activeGoals.length === 0) return [];
+
+        const prioWeights = appState.settings.priorities;
+        const tiers = ['high', 'medium', 'low'];
+        const buckets = { high: [], medium: [], low: [] };
+
+        activeGoals.forEach((g) => {
+          const k = buckets[g.priority] ? g.priority : 'low';
+          buckets[k].push(g);
+        });
+
+        let activeTierSum = 0;
+        const effectiveTierWeight = {};
+        tiers.forEach((tier) => {
+          const w = buckets[tier].length > 0 ? Math.max(0, Number(prioWeights[tier]) || 0) : 0;
+          effectiveTierWeight[tier] = w;
+          activeTierSum += w;
+        });
+
+        const draftItems = activeGoals.map((g) => {
+          const tierPct =
+            activeTierSum > 0
+              ? (effectiveTierWeight[g.priority] / activeTierSum) * 100
+              : 100 / activeGoals.length;
+          const sharePct = tierPct / buckets[g.priority].length;
+          const exact = (totalInput * sharePct) / 100;
+          return {
+            goalId: g.id,
+            goalTitle: g.title,
+            emoji: g.emoji,
+            priority: g.priority,
+            sharePct: Math.round(sharePct * 10) / 10,
+            exact,
+            amount: Math.floor(exact),
+            overflowed: false,
+            receivedSpillover: false,
+            manual: false
+          };
+        });
+
+        let diff = totalInput - draftItems.reduce((sum, item) => sum + item.amount, 0);
+        if (diff > 0 && draftItems.length > 0) {
+          const ranked = draftItems
+            .map((item, idx) => ({ idx, frac: item.exact - Math.floor(item.exact) }))
+            .sort((a, b) => b.frac - a.frac);
+          for (let i = 0; i < diff; i += 1) {
+            draftItems[ranked[i % ranked.length].idx].amount += 1;
+          }
+        }
+
+        if (appState.settings.smartSpillover && totalInput > 0) {
+          let spilloverPool = 0;
+          const goalMap = new Map(activeGoals.map((g) => [g.id, g]));
+
+          draftItems.forEach((item) => {
+            const g = goalMap.get(item.goalId);
+            if (!g || !(Number(g.target) > 0)) return;
+            const freeSpace = Math.max(0, Number(g.target) - (Number(g.current) || 0));
+            if (item.amount > freeSpace) {
+              spilloverPool += item.amount - freeSpace;
+              item.amount = freeSpace;
+              item.overflowed = true;
+            }
+          });
+
+          if (spilloverPool > 0) {
+            const tierRank = { high: 0, medium: 1, low: 2 };
+            const recipients = draftItems
+              .filter((item) => {
+                const g = goalMap.get(item.goalId);
+                if (!g) return false;
+                if (!(Number(g.target) > 0)) return true;
+                return item.amount < Math.max(0, Number(g.target) - (Number(g.current) || 0));
+              })
+              .sort((a, b) => (tierRank[a.priority] ?? 2) - (tierRank[b.priority] ?? 2));
+
+            if (recipients.length > 0) {
+              let idx = 0;
+              let guard = 0;
+              while (spilloverPool > 0 && guard < spilloverPool * 10 + 100) {
+                const rec = recipients[idx % recipients.length];
+                const g = goalMap.get(rec.goalId);
+                const maxCap = g && Number(g.target) > 0 ? Math.max(0, Number(g.target) - (Number(g.current) || 0)) : Infinity;
+                if (rec.amount < maxCap) {
+                  rec.amount += 1;
+                  rec.receivedSpillover = true;
+                  spilloverPool -= 1;
+                }
+                idx += 1;
+                guard += 1;
+              }
+            }
+          }
+        }
+
+        const overrides = appState.manualOverrides || {};
+        draftItems.forEach((item) => {
+          if (Object.prototype.hasOwnProperty.call(overrides, item.goalId)) {
+            item.amount = Math.max(0, Math.floor(Number(overrides[item.goalId]) || 0));
+            item.manual = true;
+          }
+        });
+
+        return draftItems.map(({ exact, ...clean }) => clean);
+      }
+
+      /* =====================================================================
+         6. Операции с целями, историей и PDF-отчётом
+         ===================================================================== */
+      function executeDistribution() {
+        const inputAmount = Math.max(0, Math.floor(Number(appState.draftAmount) || 0));
+        if (inputAmount <= 0) {
+          haptic('notification', 'warning');
+          showToast('Введите сумму поступления больше 0', '!');
+          return;
+        }
+
+        const activeGoals = getActiveGoals();
+        if (activeGoals.length === 0) {
+          haptic('notification', 'warning');
+          showToast('Сначала создайте хотя бы одну активную цель', '!');
+          return;
+        }
+
+        const items = computeDistribution(inputAmount);
+        const distributedTotal = items.reduce((acc, it) => acc + it.amount, 0);
+        if (distributedTotal <= 0) {
+          haptic('notification', 'warning');
+          showToast('Сумма распределения равна 0', '!');
+          return;
+        }
+
+        const goalMap = new Map(appState.goals.map((g) => [g.id, g]));
+        const recorded = [];
+
+        items.forEach((it) => {
+          const g = goalMap.get(it.goalId);
+          if (g && it.amount > 0) {
+            g.current = Math.max(0, (Number(g.current) || 0) + it.amount);
+            recorded.push({
+              goalId: g.id,
+              goalTitle: g.title,
+              emoji: g.emoji,
+              delta: it.amount
+            });
+          }
+        });
+
+        appState.history.unshift({
+          id: 'tx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          kind: 'distribution',
+          source: (appState.draftSource || '').trim() || 'Поступление на карту',
+          amount: distributedTotal,
+          timestamp: Date.now(),
+          items: recorded
+        });
+
+        appState.draftAmount = '';
+        appState.manualOverrides = {};
+        persistState(true);
+        haptic('notification', 'success');
+        renderApp();
+        showToast(`Распределено ${formatMoney(distributedTotal)}`, '⚡');
+      }
+
+      function executeGoalAdjust(goalId, direction, rawAmount, note) {
+        const goal = appState.goals.find((g) => g.id === goalId);
+        const absAmount = Math.max(0, Math.floor(Number(rawAmount) || 0));
+        if (!goal) return;
+        if (absAmount <= 0) {
+          haptic('notification', 'warning');
+          showToast('Введите сумму больше 0', '!');
+          return;
+        }
+
+        const isWithdraw = direction === 'withdraw';
+        if (isWithdraw && (Number(goal.current) || 0) < absAmount) {
+          haptic('notification', 'warning');
+          showToast(`В цели «${goal.title}» доступно ${formatMoney(goal.current)}`, '!');
+          return;
+        }
+
+        const signedDelta = isWithdraw ? -absAmount : absAmount;
+        goal.current = Math.max(0, (Number(goal.current) || 0) + signedDelta);
+
+        appState.history.unshift({
+          id: 'tx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          kind: isWithdraw ? 'withdraw' : 'adjustment',
+          source:
+            (note || '').trim() ||
+            (isWithdraw ? `Списание • ${goal.title}` : `Пополнение • ${goal.title}`),
+          amount: absAmount,
+          timestamp: Date.now(),
+          items: [
+            {
+              goalId: goal.id,
+              goalTitle: goal.title,
+              emoji: goal.emoji,
+              delta: signedDelta
+            }
+          ]
+        });
+
+        persistState(true);
+        closeModal();
+        haptic('notification', 'success');
+        renderApp();
+        showToast(
+          isWithdraw
+            ? `Списано ${formatMoney(absAmount)} из «${goal.title}»`
+            : `Пополнено на ${formatMoney(absAmount)}`,
+          '✓'
+        );
+      }
+
+      function deleteHistoryEntry(txId) {
+        const idx = appState.history.findIndex((tx) => tx.id === txId);
+        if (idx === -1) return;
+        const tx = appState.history[idx];
+
+        const goalMap = new Map(appState.goals.map((g) => [g.id, g]));
+        if (Array.isArray(tx.items)) {
+          tx.items.forEach((it) => {
+            const g = goalMap.get(it.goalId);
+            if (g) {
+              g.current = Math.max(0, (Number(g.current) || 0) - (Number(it.delta) || 0));
+            }
+          });
+        }
+
+        appState.history.splice(idx, 1);
+        persistState(true);
+        haptic('notification', 'success');
+        renderApp();
+        showToast(
+          tx.kind === 'withdraw'
+            ? 'Списание удалено, средства возвращены в цель'
+            : 'Операция удалена, балансы целей пересчитаны',
+          '🗑️'
+        );
+      }
+
+      function deleteGoalById(goalId) {
+        const idx = appState.goals.findIndex((g) => g.id === goalId);
+        if (idx === -1) return;
+        const removed = appState.goals[idx];
+        appState.goals.splice(idx, 1);
+        if (appState.manualOverrides && Object.prototype.hasOwnProperty.call(appState.manualOverrides, goalId)) {
+          delete appState.manualOverrides[goalId];
+        }
+        persistState(true);
+        closeModal();
+        haptic('notification', 'warning');
+        renderApp();
+        showToast(`Цель «${removed.title}» удалена`, '🗑️');
+      }
+
+      function saveGoalForm(data, editingId) {
+        const title = (data.title || '').trim();
+        if (!title) {
+          haptic('notification', 'warning');
+          showToast('Введите название цели', '!');
+          return;
+        }
+
+        if (!editingId && !hasActivePro() && getActiveGoals().length >= FREE_ACTIVE_GOALS_LIMIT) {
+          closeModal();
+          appState.activeTab = 'pro';
+          persistState(true);
+          renderApp();
+          showToast(`Лимит Free: до ${FREE_ACTIVE_GOALS_LIMIT} активных целей. Подключите Pro!`, '★');
+          return;
+        }
+
+        const current = Math.max(0, Math.floor(Number(data.current) || 0));
+        const noLimit = Boolean(data.noLimit);
+        const target = noLimit ? 0 : Math.max(1, Math.floor(Number(data.target) || 100000));
+        const priority = PRIORITIES[data.priority] ? data.priority : 'medium';
+        const emoji = data.emoji || '🎯';
+
+        if (editingId) {
+          const existing = appState.goals.find((g) => g.id === editingId);
+          if (existing) {
+            existing.title = title;
+            existing.emoji = emoji;
+            existing.priority = priority;
+            existing.current = current;
+            existing.target = target;
+          }
+          showToast(`Цель «${title}» обновлена`, '✓');
+        } else {
+          appState.goals.push({
+            id: 'g-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+            title,
+            emoji,
+            priority,
+            current,
+            target,
+            archived: false
+          });
+          showToast(`Цель «${title}» создана`, '✓');
+        }
+
+        persistState(true);
+        closeModal();
+        haptic('notification', 'success');
+        renderApp();
+      }
+
+      function toggleGoalArchive(goalId) {
+        const goal = appState.goals.find((g) => g.id === goalId);
+        if (!goal) return;
+
+        if (goal.archived && !hasActivePro() && getActiveGoals().length >= FREE_ACTIVE_GOALS_LIMIT) {
+          showToast(`В бесплатной версии доступно до ${FREE_ACTIVE_GOALS_LIMIT} активных целей`, '★');
+          return;
+        }
+
+        goal.archived = !goal.archived;
+        appState.manualOverrides = {};
+        persistState(true);
+        haptic('selection');
+        renderApp();
+        showToast(goal.archived ? `«${goal.title}» перенесена в архив` : `«${goal.title}» восстановлена`, '✓');
+      }
+
+      function exportMonthlyPdfReport() {
+        if (!hasActivePro()) {
+          appState.activeTab = 'pro';
+          persistState(true);
+          renderApp();
+          showToast('Выгрузка отчётов в PDF доступна в Pro', '★');
+          return;
+        }
+
+        const now = new Date();
+        const monthLabel = now.toLocaleString('ru-RU', { month: 'long', year: 'numeric' });
+        const monthTx = appState.history.filter((tx) => {
+          const d = new Date(tx.timestamp);
+          return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+        });
+
+        const incomeTotal = monthTx
+          .filter((tx) => tx.kind === 'distribution' || tx.kind === 'adjustment')
+          .reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
+
+        const expenseTotal = monthTx
+          .filter((tx) => tx.kind === 'withdraw')
+          .reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
+
+        const reportHtml = `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Отчёт AimPay — ${escapeHtml(monthLabel)}</title>
+  <style>
+    body { font-family: Arial, sans-serif; color: #111827; padding: 28px; max-width: 780px; margin: 0 auto; }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    .sub { color: #6B7280; font-size: 13px; margin-bottom: 20px; }
+    .cards { display: flex; gap: 14px; margin-bottom: 22px; }
+    .card { flex: 1; border: 1px solid #E5E7EB; border-radius: 12px; padding: 14px; }
+    .card-title { font-size: 12px; color: #6B7280; }
+    .card-val { font-size: 20px; font-weight: 700; margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { border-bottom: 1px solid #E5E7EB; padding: 9px 8px; text-align: left; }
+    th { background: #F9FAFB; font-weight: 700; }
+    @media print { .no-print { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="no-print" style="margin-bottom:16px;">
+    <button onclick="window.print()" style="padding:10px 16px;background:#7B2CBF;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">Сохранить как PDF / Печать</button>
+  </div>
+  <h1>Финансовый отчёт «AimPay»</h1>
+  <div class="sub">Период: ${escapeHtml(monthLabel)} • Сформировано: ${escapeHtml(formatFullDateTime(Date.now()))}</div>
+  <div class="cards">
+    <div class="card"><div class="card-title">Поступления в цели</div><div class="card-val">+${escapeHtml(formatMoney(incomeTotal))}</div></div>
+    <div class="card"><div class="card-title">Списания / Расходы</div><div class="card-val">−${escapeHtml(formatMoney(expenseTotal))}</div></div>
+    <div class="card"><div class="card-title">Чистый прирост</div><div class="card-val">${escapeHtml(formatMoney(incomeTotal - expenseTotal))}</div></div>
+  </div>
+  <h3>Состояние целей</h3>
+  <table>
+    <thead><tr><th>Цель</th><th>Приоритет</th><th>Накоплено</th><th>План</th></tr></thead>
+    <tbody>
+      ${appState.goals
+        .map(
+          (g) => `<tr>
+            <td>${g.emoji} ${escapeHtml(g.title)}${g.archived ? ' (архив)' : ''}</td>
+            <td>${escapeHtml((PRIORITIES[g.priority] || PRIORITIES.medium).label)}</td>
+            <td>${escapeHtml(formatMoney(g.current))}</td>
+            <td>${Number(g.target) > 0 ? escapeHtml(formatMoney(g.target)) : 'Без лимита'}</td>
+          </tr>`
+        )
+        .join('')}
+    </tbody>
+  </table>
+  <h3 style="margin-top:22px;">Операции за месяц (${monthTx.length})</h3>
+  <table>
+    <thead><tr><th>Дата</th><th>Операция</th><th>Тип</th><th>Сумма</th></tr></thead>
+    <tbody>
+      ${
+        monthTx.length === 0
+          ? '<tr><td colspan="4">Нет операций за текущий месяц</td></tr>'
+          : monthTx
+              .map(
+                (tx) => `<tr>
+                  <td>${escapeHtml(formatFullDateTime(tx.timestamp))}</td>
+                  <td>${escapeHtml(tx.source)}</td>
+                  <td>${tx.kind === 'withdraw' ? 'Списание' : 'Поступление'}</td>
+                  <td>${tx.kind === 'withdraw' ? '−' : '+'}${escapeHtml(formatMoney(tx.amount))}</td>
+                </tr>`
+              )
+              .join('')
+      }
+    </tbody>
+  </table>
+</body>
+</html>`;
+
+        try {
+          const win = window.open('', '_blank');
+          if (win) {
+            win.document.open();
+            win.document.write(reportHtml);
+            win.document.close();
+            setTimeout(() => {
+              try {
+                win.print();
+              } catch (_) {}
+            }, 250);
+            showToast('PDF-отчёт сформирован', '📄');
+            return;
+          }
+        } catch (_) {}
+
+        try {
+          const blob = new Blob([reportHtml], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `AimPay_Otchet_${now.getFullYear()}_${String(now.getMonth() + 1).padStart(2, '0')}.html`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('Файл отчёта скачан (откройте и сохраните в PDF)', '📄');
+        } catch (_) {
+          showToast('Не удалось открыть окно печати в текущем окружении', '!');
+        }
+      }
+
+      /* =====================================================================
+         7. Модальные окна
+         ===================================================================== */
+      function openModal(html) {
+        const overlay = document.getElementById('modal-overlay');
+        const dialog = document.getElementById('modal-dialog');
+        if (!overlay || !dialog) return;
+        dialog.innerHTML = html;
+        overlay.classList.remove('hidden');
+      }
+
+      function closeModal() {
+        const overlay = document.getElementById('modal-overlay');
+        if (overlay) overlay.classList.add('hidden');
+      }
+
+      function openGoalEditorModal(goal = null) {
+        const isEdit = Boolean(goal);
+        const emoji = goal ? goal.emoji : '🎯';
+        const prio = goal ? goal.priority : 'medium';
+        const noLimit = goal ? !(Number(goal.target) > 0) : false;
+
+        openModal(`
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-extrabold">${isEdit ? 'Редактировать цель' : 'Новая цель'}</h2>
+            <button type="button" data-action="close-modal" class="w-8 h-8 rounded-xl text-xs font-bold flex items-center justify-center border" style="background-color: var(--bg-input); color: var(--text-sub); border-color: var(--border-hairline);">✕</button>
+          </div>
+
+          <form id="goal-editor-form" data-editing-id="${isEdit ? escapeHtml(goal.id) : ''}" class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-sub);">Иконка</label>
+              <div class="grid grid-cols-5 gap-1.5" id="modal-emoji-grid">
+                ${EMOJIS.map((em) => {
+                  const active = em === emoji;
+                  return `<button type="button" data-role="pick-emoji" data-emoji="${em}" class="py-2 rounded-xl text-lg border transition" style="background-color: ${
+                    active ? 'var(--accent-soft)' : 'var(--bg-input)'
+                  }; border-color: ${active ? 'var(--accent-border)' : 'var(--border-hairline)'};">${em}</button>`;
+                }).join('')}
+              </div>
+              <input type="hidden" id="goal-form-emoji" value="${escapeHtml(emoji)}" />
+            </div>
+
+            <div>
+              <label for="goal-form-title" class="block text-xs font-semibold mb-1" style="color: var(--text-sub);">Название цели</label>
+              <input
+                type="text"
+                id="goal-form-title"
+                value="${goal ? escapeHtml(goal.title) : ''}"
+                placeholder="Например: Резервный фонд"
+                class="w-full px-3.5 py-2.5 rounded-xl text-sm outline-none border"
+                style="background-color: var(--bg-input); color: var(--text-main); border-color: var(--border-hairline);"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold mb-1" style="color: var(--text-sub);">Приоритет</label>
+              <div class="grid grid-cols-3 gap-1.5" id="modal-prio-grid">
+                ${['high', 'medium', 'low']
+                  .map((k) => {
+                    const pm = PRIORITIES[k];
+                    const active = k === prio;
+                    return `<button type="button" data-role="pick-prio" data-prio="${k}" class="py-2 rounded-xl text-xs font-bold border transition" style="background-color: ${
+                      active ? pm.bg : 'var(--bg-input)'
+                    }; color: ${active ? pm.color : 'var(--text-sub)'}; border-color: ${
+                      active ? pm.border : 'var(--border-hairline)'
+                    };">${pm.label}</button>`;
+                  })
+                  .join('')}
+              </div>
+              <input type="hidden" id="goal-form-priority" value="${escapeHtml(prio)}" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="goal-form-current" class="block text-xs font-semibold mb-1" style="color: var(--text-sub);">Уже накоплено (${escapeHtml(appState.settings.currency)})</label>
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  inputmode="numeric"
+                  id="goal-form-current"
+                  value="${goal ? Number(goal.current) || 0 : 0}"
+                  class="w-full px-3 py-2 rounded-xl text-sm font-bold tabular-nums outline-none border"
+                  style="background-color: var(--bg-input); color: var(--text-main); border-color: var(--border-hairline);"
+                />
+              </div>
+              <div id="goal-target-box" class="${noLimit ? 'opacity-45 pointer-events-none' : ''}">
+                <label for="goal-form-target" class="block text-xs font-semibold mb-1" style="color: var(--text-sub);">Целевая сумма (${escapeHtml(appState.settings.currency)})</label>
+                <input
+                  type="number"
+                  min="1"
+                  step="any"
+                  inputmode="numeric"
+                  id="goal-form-target"
+                  value="${goal && Number(goal.target) > 0 ? Number(goal.target) : 25000}"
+                  class="w-full px-3 py-2 rounded-xl text-sm font-bold tabular-nums outline-none border"
+                  style="background-color: var(--bg-input); color: var(--text-main); border-color: var(--border-hairline);"
+                />
+              </div>
+            </div>
+
+            <label class="flex items-center justify-between px-3 py-2.5 rounded-xl border cursor-pointer" style="background-color: var(--bg-input); border-color: var(--border-hairline);">
+              <span class="text-xs font-semibold">Без верхней границы (бесконечная копилка)</span>
+              <input type="checkbox" id="goal-form-nolimit" ${noLimit ? 'checked' : ''} class="w-4 h-4" style="accent-color: var(--accent);" />
+            </label>
+
+            <button type="submit" class="w-full py-3 rounded-2xl text-sm font-extrabold btn-neon">
+              ${isEdit ? 'Сохранить изменения' : 'Создать цель'}
+            </button>
+
+            ${
+              isEdit
+                ? `<button
+                    type="button"
+                    data-action="delete-goal"
+                    data-goal-id="${escapeHtml(goal.id)}"
+                    class="w-full py-2.5 rounded-2xl text-xs font-bold border transition"
+                    style="background-color: rgba(244, 63, 94, 0.12); color: #FB7185; border-color: rgba(244, 63, 94, 0.35);"
+                  >
+                    🗑️ Удалить эту цель
+                  </button>`
+                : ''
+            }
+          </form>
+        `);
+      }
+
+      function openGoalAdjustModal(goalId, direction = 'deposit') {
+        const goal = appState.goals.find((g) => g.id === goalId);
+        if (!goal) return;
+        const isWithdraw = direction === 'withdraw';
+
+        openModal(`
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-xl">${goal.emoji}</span>
+              <h2 class="text-base font-extrabold truncate">${escapeHtml(goal.title)}</h2>
+            </div>
+            <button type="button" data-action="close-modal" class="w-8 h-8 rounded-xl text-xs font-bold flex items-center justify-center border" style="background-color: var(--bg-input); color: var(--text-sub); border-color: var(--border-hairline);">✕</button>
+          </div>
+
+          <div class="px-3.5 py-2.5 rounded-2xl border flex items-center justify-between text-xs" style="background-color: var(--bg-input); border-color: var(--border-hairline);">
+            <span style="color: var(--text-sub);">Доступно в цели:</span>
+            <span class="font-extrabold tabular-nums">${formatMoney(goal.current)}</span>
+          </div>
+
+          <form id="goal-adjust-form" data-goal-id="${escapeHtml(goal.id)}" data-direction="${isWithdraw ? 'withdraw' : 'deposit'}" class="space-y-3">
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-role="set-adjust-dir" data-dir="deposit" class="py-2 rounded-xl text-xs font-bold border transition" style="background-color: ${
+                !isWithdraw ? 'var(--accent-soft)' : 'var(--bg-input)'
+              }; color: ${!isWithdraw ? 'var(--accent)' : 'var(--text-sub)'}; border-color: ${
+          !isWithdraw ? 'var(--accent-border)' : 'var(--border-hairline)'
+        };">+ Пополнить</button>
+              <button type="button" data-role="set-adjust-dir" data-dir="withdraw" class="py-2 rounded-xl text-xs font-bold border transition" style="background-color: ${
+                isWithdraw ? 'rgba(244, 63, 94, 0.16)' : 'var(--bg-input)'
+              }; color: ${isWithdraw ? '#FB7185' : 'var(--text-sub)'}; border-color: ${
+          isWithdraw ? 'rgba(244, 63, 94, 0.4)' : 'var(--border-hairline)'
+        };">− Списать (трата)</button>
+            </div>
+
+            <div>
+              <label for="adjust-form-amount" class="block text-xs font-semibold mb-1" style="color: var(--text-sub);">Любая сумма (${escapeHtml(appState.settings.currency)})</label>
+              <input
+                type="number"
+                min="1"
+                step="any"
+                inputmode="numeric"
+                id="adjust-form-amount"
+                value="5000"
+                class="w-full px-3.5 py-2.5 rounded-xl text-lg font-extrabold tabular-nums outline-none border"
+                style="background-color: var(--bg-input); color: var(--text-main); border-color: var(--accent-border);"
+              />
+              <div class="grid grid-cols-3 gap-1.5 mt-2">
+                ${[1000, 5000, 25000]
+                  .map(
+                    (val) => `<button type="button" data-role="adjust-preset" data-val="${val}" class="py-1.5 rounded-lg text-xs font-semibold tabular-nums border" style="background-color: var(--bg-input); color: var(--text-sub); border-color: var(--border-hairline);">${formatMoney(
+                      val,
+                      false
+                    )}</button>`
+                  )
+                  .join('')}
+              </div>
+            </div>
+
+            <div>
+              <label for="adjust-form-note" class="block text-xs font-semibold mb-1" style="color: var(--text-sub);">Комментарий</label>
+              <input
+                type="text"
+                id="adjust-form-note"
+                placeholder="${isWithdraw ? 'Например: Покупка по цели' : 'Например: Дополнительный взнос'}"
+                class="w-full px-3.5 py-2 rounded-xl text-xs outline-none border"
+                style="background-color: var(--bg-input); color: var(--text-main); border-color: var(--border-hairline);"
+              />
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-2xl text-sm font-extrabold btn-neon">
+              ${isWithdraw ? 'Подтвердить списание' : 'Подтвердить пополнение'}
+            </button>
+          </form>
+        `);
+      }
+
+      function openStarsCheckoutModal(tariff) {
+        openModal(`
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md" style="background-color: var(--accent-soft); color: var(--accent);">Telegram Stars</span>
+            <button type="button" data-action="close-modal" class="w-8 h-8 rounded-xl text-xs font-bold flex items-center justify-center border" style="background-color: var(--bg-input); color: var(--text-sub); border-color: var(--border-hairline);">✕</button>
+          </div>
+
+          <div class="text-center py-2 space-y-1">
+            <div class="text-3xl">⭐</div>
+            <h2 class="text-base font-extrabold">AimPay Pro — ${escapeHtml(tariff.period)}</h2>
+            <p class="text-xs" style="color: var(--text-sub);">${escapeHtml(tariff.subtitle)}</p>
+            <div class="pt-1.5 text-2xl font-extrabold tabular-nums" style="color: var(--accent);">${tariff.stars} ★</div>
+            ${
+              tariff.discountBadge
+                ? `<span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full" style="background-color: var(--accent-soft); color: var(--accent);">${escapeHtml(
+                    tariff.discountBadge
+                  )}</span>`
+                : ''
+            }
+          </div>
+
+          <button
+            type="button"
+            data-action="confirm-stars-payment"
+            data-tariff-id="${escapeHtml(tariff.id)}"
+            class="w-full py-3.5 rounded-2xl text-sm font-extrabold btn-neon"
+          >
+            Оплатить ${tariff.stars} ★
+          </button>
+        `);
+      }
+
+      /* =====================================================================
+         8. Рендер пяти вкладок
+         ===================================================================== */
+      function updateHomePreviewDom() {
+        const numericInput = Math.max(0, Math.floor(Number(appState.draftAmount) || 0));
+        const poolInput = getDistributablePool(numericInput);
+        const reserveUsed = Math.max(0, numericInput - poolInput);
+        const previewRows = computeDistribution(numericInput);
+        const previewTotal = previewRows.reduce((sum, r) => sum + r.amount, 0);
+        const deltaVsInput = previewTotal - poolInput;
+        const hasOverrides = Object.keys(appState.manualOverrides || {}).length > 0;
+
+        const clearBtn = document.getElementById('home-clear-btn');
+        if (clearBtn) {
+          clearBtn.classList.toggle('hidden', numericInput <= 0 && !hasOverrides);
+        }
+
+        const previewHost = document.getElementById('home-preview-host');
+        if (!previewHost) return;
+
+        previewHost.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold">Предпросмотр распределения</h2>
+            ${
+              hasOverrides
+                ? `<button type="button" data-action="reset-overrides" class="text-[11px] font-bold underline" style="color: var(--accent);">Сбросить правки</button>`
+                : `<span class="text-[11px]" style="color: var(--text-muted);">Суммы можно подправить</span>`
+            }
+          </div>
+
+          ${
+            reserveUsed > 0 && numericInput > 0
+              ? `<div class="px-3 py-2 rounded-xl text-xs flex items-center justify-between tabular-nums border" style="background-color: var(--accent-soft); color: var(--accent); border-color: var(--accent-border);">
+                  <span>Фикс-резерв удержан</span>
+                  <span class="font-extrabold">−${formatMoney(reserveUsed)}</span>
+                </div>`
+              : ''
+          }
+
+          ${
+            poolInput > 0 && deltaVsInput !== 0
+              ? `<div class="px-3 py-2 rounded-xl text-xs flex items-center justify-between tabular-nums border" style="background-color: rgba(250, 204, 21, 0.12); color: #FACC15; border-color: rgba(250, 204, 21, 0.35);">
+                  <span>К зачислению: <b>${formatMoney(previewTotal)}</b></span>
+                  <span>${deltaVsInput > 0 ? `+${formatMoney(deltaVsInput)} сверх ввода` : `−${formatMoney(Math.abs(deltaVsInput))} остаток`}</span>
+                </div>`
+              : ''
+          }
+
+          ${
+            previewRows.length === 0
+              ? `<div class="py-5 text-center text-xs" style="color: var(--text-muted);">Нет активных целей. Создайте цель во вкладке «Цели».</div>`
+              : `<div class="space-y-2.5">
+                  ${previewRows
+                    .map((row) => {
+                      const pm = PRIORITIES[row.priority] || PRIORITIES.low;
+                      const barWidth =
+                        previewTotal > 0 ? Math.min(100, Math.round((row.amount / previewTotal) * 100)) : 0;
+
+                      return `
+                        <div class="p-3 rounded-2xl border space-y-2" style="background-color: var(--bg-input); border-color: ${
+                          row.manual ? 'var(--accent-border)' : 'var(--border-hairline)'
+                        };">
+                          <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                              <span class="text-lg shrink-0">${row.emoji}</span>
+                              <div class="min-w-0">
+                                <div class="text-xs font-bold truncate">${escapeHtml(row.goalTitle)}</div>
+                                <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded" style="background-color: ${pm.bg}; color: ${pm.color};">${pm.label}</span>
+                                  <span class="text-[11px] tabular-nums" style="color: var(--text-sub);">${row.sharePct}%</span>
+                                  ${
+                                    row.overflowed
+                                      ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded" style="background-color: var(--accent-soft); color: var(--accent);">100% лимит → перелив</span>`
+                                      : ''
+                                  }
+                                  ${
+                                    row.receivedSpillover
+                                      ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded" style="background-color: var(--accent-soft); color: var(--accent);">+перелив</span>`
+                                      : ''
+                                  }
+                                </div>
+                              </div>
+                            </div>
+
+                            <div class="flex items-center gap-1 shrink-0">
+                              <span class="text-xs font-bold" style="color: var(--text-muted);">+</span>
+                              <input
+                                type="text"
+                                inputmode="numeric"
+                                data-role="manual-override"
+                                data-goal-id="${escapeHtml(row.goalId)}"
+                                value="${row.amount}"
+                                aria-label="Сумма для ${escapeHtml(row.goalTitle)}"
+                                class="w-24 px-2 py-1 rounded-lg text-right text-sm font-extrabold tabular-nums outline-none border"
+                                style="background-color: var(--bg-surface); color: var(--accent); border-color: var(--border-hairline);"
+                              />
+                              <span class="text-xs font-bold" style="color: var(--text-sub);">${escapeHtml(appState.settings.currency)}</span>
+                            </div>
+                          </div>
+
+                          <div class="w-full h-1.5 rounded-full overflow-hidden" style="background-color: rgba(255,255,255,0.06);">
+                            <div class="h-full progress-neon-bar rounded-full" style="width: ${barWidth}%;"></div>
+                          </div>
+                        </div>
+                      `;
+                    })
+                    .join('')}
+                </div>`
+          }
+
+          <button
+            type="button"
+            data-action="execute-distribution"
+            ${previewTotal <= 0 ? 'disabled' : ''}
+            class="w-full py-3.5 rounded-2xl text-sm font-extrabold tabular-nums btn-neon"
+          >
+            Распределить ${formatMoney(previewTotal)}
+          </button>
+        `;
+      }
+
+      function renderHomeTab(container) {
+        const p = appState.settings.priorities;
+        const numericInput = Math.max(0, Math.floor(Number(appState.draftAmount) || 0));
+        const hasOverrides = Object.keys(appState.manualOverrides || {}).length > 0;
+
+        container.innerHTML = `
+          <!-- Карточка ввода суммы поступления с кнопкой Очистить строго внутри границы -->
+          <section class="surface-card-neon p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-sub);">
+                Сумма поступления
+              </span>
+              <span class="text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-lg" style="background-color: var(--accent-soft); color: var(--accent);">
+                ${p.high}% / ${p.medium}% / ${p.low}%
+              </span>
+            </div>
+
+            <div class="flex items-baseline justify-between gap-2 px-3.5 py-2.5 rounded-2xl border" style="background-color: var(--bg-input); border-color: var(--accent-border);">
+              <input
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                dir="ltr"
+                id="draft-amount-input"
+                value="${escapeHtml(appState.draftAmount)}"
+                placeholder="0"
+                aria-label="Сумма поступления"
+                class="w-full text-left bg-transparent text-3xl font-extrabold tabular-nums outline-none"
+                style="color: var(--text-main);"
+              />
+              <span class="text-xl font-bold shrink-0" style="color: var(--accent);">${escapeHtml(appState.settings.currency)}</span>
+            </div>
+
+            <!-- Быстрые пресеты -->
+            <div class="grid grid-cols-4 gap-1.5">
+              ${PRESETS.map(
+                (preset) => `<button type="button" data-action="add-amount-preset" data-preset="${preset}" class="py-2 px-1 rounded-xl text-xs font-bold tabular-nums border transition" style="background-color: var(--bg-surface-2); color: var(--text-main); border-color: var(--border-hairline);">+${formatMoney(
+                  preset,
+                  false
+                )}</button>`
+              ).join('')}
+            </div>
+
+            <!-- Чипсы источника -->
+            <div class="flex flex-wrap gap-1.5">
+              ${SOURCES.map((src) => {
+                const active = (appState.draftSource || '').trim() === src;
+                return `<button type="button" data-action="pick-source" data-source="${src}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition" style="background-color: ${
+                  active ? 'var(--accent-soft)' : 'var(--bg-input)'
+                }; color: ${active ? 'var(--accent)' : 'var(--text-sub)'}; border-color: ${
+                  active ? 'var(--accent-border)' : 'var(--border-hairline)'
+                };">${src}</button>`;
+              }).join('')}
+            </div>
+
+            <div class="flex items-center gap-2 w-full">
+              <input
+                type="text"
+                id="draft-source-input"
+                value="${escapeHtml(appState.draftSource)}"
+                placeholder="Источник поступления"
+                class="flex-1 min-w-0 px-3 py-2 rounded-xl text-xs outline-none border"
+                style="background-color: var(--bg-input); color: var(--text-main); border-color: var(--border-hairline);"
+              />
+              <button
+                type="button"
+                id="home-clear-btn"
+                data-action="clear-draft"
+                class="${numericInput > 0 || hasOverrides ? '' : 'hidden'} shrink-0 whitespace-nowrap px-3 py-2 rounded-xl text-xs font-semibold border"
+                style="background-color: var(--bg-surface-2); color: var(--text-sub); border-color: var(--border-hairline);"
+              >
+                Очистить
+              </button>
+            </div>
+          </section>
+
+          <!-- Контейнер предпросмотра -->
+          <section id="home-preview-host" class="surface-card p-4 space-y-3"></section>
+        `;
+
+        updateHomePreviewDom();
+      }
+
+      function renderGoalsTab(container) {
+        const showArchived = appState.goalsFilter === 'archived';
+        const displayedGoals = appState.goals.filter((g) => Boolean(g.archived) === showArchived);
+        const activeGoals = getActiveGoals();
+        const totalActiveSaved = activeGoals.reduce((sum, g) => sum + (Number(g.current) || 0), 0);
+        const isPro = hasActivePro();
+        const freeLimitReached = !isPro && activeGoals.length >= FREE_ACTIVE_GOALS_LIMIT;
+
+        container.innerHTML = `
+          <section class="surface-card p-4 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-xs" style="color: var(--text-sub);">Накоплено в активных целях</div>
+              <div class="text-2xl font-extrabold tabular-nums mt-0.5">${formatMoney(totalActiveSaved)}</div>
+              <div class="text-[11px] tabular-nums mt-0.5" style="color: var(--text-muted);">
+                ${
+                  isPro
+                    ? `Активных целей: ${activeGoals.length} (безлимит Pro)`
+                    : `Активных целей: ${activeGoals.length} из ${FREE_ACTIVE_GOALS_LIMIT} (бесплатно)`
+                }
+              </div>
+            </div>
+            <button
+              type="button"
+              data-action="open-new-goal"
+              class="px-3.5 py-2.5 rounded-2xl text-xs font-extrabold btn-neon shrink-0"
+            >
+              + Новая цель
+            </button>
+          </section>
+
+          ${
+            freeLimitReached && !showArchived
+              ? `<div class="p-3 rounded-2xl border text-xs flex items-center justify-between gap-2" style="background-color: var(--accent-soft); border-color: var(--accent-border);">
+                  <span>Достигнут лимит ${FREE_ACTIVE_GOALS_LIMIT} целей в Free.</span>
+                  <button type="button" data-action="switch-tab" data-tab="pro" class="font-extrabold underline shrink-0" style="color: var(--accent);">Открыть Pro</button>
+                </div>`
+              : ''
+          }
+
+          <!-- Переключатель Активные / Архив -->
+          <div class="grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              data-action="set-goals-filter"
+              data-filter="active"
+              class="py-2 rounded-xl text-xs font-bold border transition"
+              style="background-color: ${!showArchived ? 'var(--accent-soft)' : 'var(--bg-surface)'}; color: ${
+          !showArchived ? 'var(--accent)' : 'var(--text-sub)'
+        }; border-color: ${!showArchived ? 'var(--accent-border)' : 'var(--border-hairline)'};"
+            >
+              Активные (${activeGoals.length})
+            </button>
+            <button
+              type="button"
+              data-action="set-goals-filter"
+              data-filter="archived"
+              class="py-2 rounded-xl text-xs font-bold border transition"
+              style="background-color: ${showArchived ? 'var(--accent-soft)' : 'var(--bg-surface)'}; color: ${
+          showArchived ? 'var(--accent)' : 'var(--text-sub)'
+        }; border-color: ${showArchived ? 'var(--accent-border)' : 'var(--border-hairline)'};"
+            >
+              Архив (${appState.goals.filter((g) => g.archived).length})
+            </button>
+          </div>
+
+          <!-- Карточки целей -->
+          <section class="space-y-2.5">
+            ${
+              displayedGoals.length === 0
+                ? `<div class="surface-card p-6 text-center text-xs" style="color: var(--text-muted);">
+                    ${showArchived ? 'Архив пуст' : 'Нажмите «+ Новая цель», чтобы добавить копилку'}
+                  </div>`
+                : displayedGoals
+                    .map((g) => {
+                      const pm = PRIORITIES[g.priority] || PRIORITIES.medium;
+                      const hasTarget = Number(g.target) > 0;
+                      const pct = hasTarget
+                        ? Math.min(100, Math.round(((Number(g.current) || 0) / Number(g.target)) * 100))
+                        : 100;
+
+                      return `
+                        <article class="surface-card p-4 space-y-3">
+                          <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                              <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-2xl shrink-0" style="background-color: var(--bg-input); border: 1px solid var(--border-hairline);">
+                                ${g.emoji}
+                              </div>
+                              <div class="min-w-0">
+                                <h3 class="text-sm font-bold truncate">${escapeHtml(g.title)}</h3>
+                                <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border" style="background-color: ${pm.bg}; color: ${pm.color}; border-color: ${pm.border};">${pm.label}</span>
+                                  <span class="text-xs font-extrabold tabular-nums" style="color: var(--accent);">
+                                    ${hasTarget ? `${pct}%` : 'Без лимита'}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div class="flex items-center gap-1 shrink-0">
+                              <button
+                                type="button"
+                                data-action="edit-goal"
+                                data-goal-id="${escapeHtml(g.id)}"
+                                class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border"
+                                style="background-color: var(--bg-input); color: var(--text-sub); border-color: var(--border-hairline);"
+                                title="Редактировать"
+                              >
+                                Изм.
+                              </button>
+                              <button
+                                type="button"
+                                data-action="toggle-archive-goal"
+                                data-goal-id="${escapeHtml(g.id)}"
+                                class="px-2 py-1.5 rounded-xl text-xs font-semibold border"
+                                style="background-color: var(--bg-input); color: var(--text-muted); border-color: var(--border-hairline);"
+                                title="${g.archived ? 'Восстановить из архива' : 'В архив'}"
+                              >
+                                ${g.archived ? '↩' : '📦'}
+                              </button>
+                              <button
+                                type="button"
+                                data-action="delete-goal"
+                                data-goal-id="${escapeHtml(g.id)}"
+                                class="px-2 py-1.5 rounded-xl text-xs font-semibold border"
+                                style="background-color: rgba(244, 63, 94, 0.12); color: #FB7185; border-color: rgba(244, 63, 94, 0.3);"
+                                title="Удалить цель"
+                              >
+                                🗑️
+                              </button>
+                            </div>
+                          </div>
+
+                          <div class="flex items-baseline justify-between text-xs tabular-nums">
+                            <span class="text-sm font-extrabold">${formatMoney(g.current)}</span>
+                            <span style="color: var(--text-sub);">
+                              ${hasTarget ? `из ${formatMoney(g.target)}` : 'Копилка без лимита'}
+                            </span>
+                          </div>
+
+                          ${
+                            hasTarget
+                              ? `<div class="w-full h-2 rounded-full overflow-hidden" style="background-color: var(--bg-input);">
+                                  <div class="h-full progress-neon-bar rounded-full" style="width: ${pct}%;"></div>
+                                </div>`
+                              : ''
+                          }
+
+                          ${
+                            !g.archived
+                              ? `<div class="grid grid-cols-2 gap-2 pt-0.5">
+                                  <button
+                                    type="button"
+                                    data-action="open-adjust-modal"
+                                    data-goal-id="${escapeHtml(g.id)}"
+                                    data-direction="deposit"
+                                    class="py-2 rounded-xl text-xs font-bold border transition"
+                                    style="background-color: var(--accent-soft); color: var(--accent); border-color: var(--accent-border);"
+                                  >
+                                    + Пополнить
+                                  </button>
+                                  <button
+                                    type="button"
+                                    data-action="open-adjust-modal"
+                                    data-goal-id="${escapeHtml(g.id)}"
+                                    data-direction="withdraw"
+                                    class="py-2 rounded-xl text-xs font-semibold border transition"
+                                    style="background-color: var(--bg-input); color: var(--text-sub); border-color: var(--border-hairline);"
+                                  >
+                                    − Списать
+                                  </button>
+                                </div>`
+                              : ''
+                          }
+                        </article>
+                      `;
+                    })
+                    .join('')
+            }
+          </section>
+        `;
+      }
+
+      function renderSettingsTab(container) {
+        const isPro = hasActivePro();
+        const pr = appState.settings.priorities;
+        const sumPct = (Number(pr.high) || 0) + (Number(pr.medium) || 0) + (Number(pr.low) || 0);
+        const isExact100 = sumPct === 100;
+
+        container.innerHTML = `
+          <!-- Настройки приоритетов -->
+          <section class="surface-card p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold">Режим приоритетов</h2>
+                <p class="text-[11px]" style="color: var(--text-sub);">
+                  ${
+                    isPro
+                      ? 'Pro активен: доступны режимы и ручная настройка долей'
+                      : 'В Free доступно переключение режимов «Базовый» и «Накопление»'
+                  }
+                </p>
+              </div>
+              ${
+                isPro && !isExact100
+                  ? `<button type="button" data-action="balance-priorities-100" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold btn-neon shrink-0">До 100%</button>`
+                  : ''
+              }
+            </div>
+
+            <!-- Карточки режимов: проценты внутри рамки карточки -->
+            <div class="grid grid-cols-2 gap-2">
+              ${FREE_MODES.map((mode) => {
+                const selected = appState.activeModeId === mode.id;
+                return `
+                  <button
+                    type="button"
+                    data-action="select-free-mode"
+                    data-mode-id="${mode.id}"
+                    class="p-3 rounded-2xl border text-left transition flex flex-col items-start gap-1 overflow-hidden min-w-0"
+                    style="background-color: ${selected ? 'var(--accent-soft)' : 'var(--bg-input)'}; border-color: ${
+                      selected ? 'var(--accent-border)' : 'var(--border-hairline)'
+                    }; box-shadow: ${selected ? '0 0 16px -4px var(--accent-glow)' : 'none'};"
+                  >
+                    <span class="text-xs font-extrabold leading-tight max-w-full truncate" style="color: ${selected ? 'var(--accent)' : 'var(--text-main)'};">${escapeHtml(
+                  mode.name
+                )}</span>
+                    <span
+                      class="text-[11px] font-bold tabular-nums px-1.5 py-0.5 rounded-md max-w-full truncate"
+                      style="background-color: ${selected ? 'var(--bg-surface)' : 'var(--bg-surface-2)'}; color: ${
+                        selected ? 'var(--accent)' : 'var(--text-sub)'
+                      }; border: 1px solid var(--border-hairline);"
+                    >${mode.priorities.high}/${mode.priorities.medium}/${mode.priorities.low}</span>
+                    <div class="text-[11px] leading-snug mt-0.5" style="color: var(--text-muted);">${escapeHtml(mode.desc)}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Ручная настройка процентов приоритетов -->
+            <div class="space-y-2 pt-1">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold" style="color: var(--text-sub);">Ручная настройка процентов</span>
+                ${
+                  !isPro
+                    ? `<button type="button" data-action="switch-tab" data-tab="pro" class="text-[10px] font-extrabold px-2 py-0.5 rounded-md border" style="background-color: var(--accent-soft); color: var(--accent); border-color: var(--accent-border);">🔒 Только в Pro</button>`
+                    : `<span class="text-[11px] font-bold tabular-nums" style="color: ${isExact100 ? 'var(--accent)' : '#FB7185'};">Сумма: ${sumPct}%</span>`
+                }
+              </div>
+
+              ${[
+                { key: 'high', label: 'Высокий приоритет' },
+                { key: 'medium', label: 'Средний приоритет' },
+                { key: 'low', label: 'Низкий приоритет' }
+              ]
+                .map((row) => {
+                  const val = Number(pr[row.key]) || 0;
+                  return `
+                    <div
+                      data-action="${isPro ? '' : 'locked-pro-feature'}"
+                      class="p-3 rounded-2xl border space-y-1.5 ${isPro ? '' : 'opacity-65 cursor-pointer'}"
+                      style="background-color: var(--bg-input); border-color: var(--border-hairline);"
+                    >
+                      <div class="flex items-center justify-between text-xs">
+                        <span class="font-semibold">${row.label}</span>
+                        <span class="font-extrabold tabular-nums" style="color: var(--accent);">${val}% ${isPro ? '' : '🔒'}</span>
+                      </div>
+                      <input
+                        type="range"
+                        min="0"
+                        max="100"
+                        step="5"
+                        data-role="prio-range"
+                        data-prio-key="${row.key}"
+                        value="${val}"
+                        ${isPro ? '' : 'disabled'}
+                        class="w-full ${isPro ? 'cursor-pointer' : 'pointer-events-none'}"
+                        style="accent-color: var(--accent);"
+                      />
+                    </div>
+                  `;
+                })
+                .join('')}
+            </div>
+
+            <!-- Режим: фикс-резерв затем остаток % (с кнопкой Очистить внутри карточки) -->
+            <div class="p-3 rounded-2xl border space-y-2.5" style="background-color: var(--bg-input); border-color: var(--border-hairline);">
+              <label class="flex items-center justify-between gap-3 cursor-pointer">
+                <div>
+                  <div class="text-xs font-bold flex items-center gap-1.5">
+                    <span>Сначала фикс-резерв, затем остаток %</span>
+                    ${!isPro ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded" style="background-color: var(--accent-soft); color: var(--accent);">PRO</span>` : ''}
+                  </div>
+                  <div class="text-[11px]" style="color: var(--text-muted);">Удерживает фикс-сумму до деления по процентам</div>
+                </div>
+                <input
+                  type="checkbox"
+                  data-role="toggle-setting"
+                  data-setting-key="fixedReserveEnabled"
+                  ${appState.settings.fixedReserveEnabled ? 'checked' : ''}
+                  class="w-4 h-4 shrink-0"
+                  style="accent-color: var(--accent);"
+                />
+              </label>
+
+              ${
+                appState.settings.fixedReserveEnabled
+                  ? `<div class="flex items-center gap-2 pt-1">
+                      <input
+                        type="number"
+                        min="0"
+                        step="100"
+                        inputmode="numeric"
+                        id="fixed-reserve-input"
+                        value="${Number(appState.settings.fixedReserveAmount) || 0}"
+                        class="flex-1 min-w-0 px-3 py-1.5 rounded-xl text-xs font-bold tabular-nums outline-none border"
+                        style="background-color: var(--bg-surface); color: var(--text-main); border-color: var(--border-hairline);"
+                      />
+                      <span class="text-xs font-bold shrink-0" style="color: var(--accent);">${escapeHtml(appState.settings.currency)}</span>
+                      <button
+                        type="button"
+                        data-action="clear-fixed-reserve"
+                        class="shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-xl text-xs font-semibold border"
+                        style="background-color: var(--bg-surface-2); color: var(--text-sub); border-color: var(--border-hairline);"
+                      >
+                        Очистить
+                      </button>
+                    </div>`
+                  : ''
+              }
+            </div>
+
+            <!-- Общие тумблеры логики -->
+            <label class="flex items-center justify-between gap-3 p-3 rounded-2xl border cursor-pointer" style="background-color: var(--bg-input); border-color: var(--border-hairline);">
+              <div>
+                <div class="text-xs font-bold">Умный перелив остатка</div>
+                <div class="text-[11px]" style="color: var(--text-muted);">Переносит излишек с целей, достигших 100%</div>
+              </div>
+              <input
+                type="checkbox"
+                data-role="toggle-setting"
+                data-setting-key="smartSpillover"
+                ${appState.settings.smartSpillover ? 'checked' : ''}
+                class="w-4 h-4 shrink-0"
+                style="accent-color: var(--accent);"
+              />
+            </label>
+
+            <label class="flex items-center justify-between gap-3 p-3 rounded-2xl border cursor-pointer" style="background-color: var(--bg-input); border-color: var(--border-hairline);">
+              <div>
+                <div class="text-xs font-bold">Виброотклик (haptic)</div>
+                <div class="text-[11px]" style="color: var(--text-muted);">Тактильная отдача кнопок в Telegram</div>
+              </div>
+              <input
+                type="checkbox"
+                data-role="toggle-setting"
+                data-setting-key="haptic"
+                ${appState.settings.haptic ? 'checked' : ''}
+                class="w-4 h-4 shrink-0"
+                style="accent-color: var(--accent);"
+              />
+            </label>
+          </section>
+
+          <!-- Стили оформления -->
+          <section class="surface-card p-4 space-y-3">
+            <div>
+              <h2 class="text-sm font-bold">Стиль оформления</h2>
+              <p class="text-[11px]" style="color: var(--text-sub);">Комбинируйте стили и неоновые цвета</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              ${STYLE_THEMES.map((st) => {
+                const active = appState.settings.styleTheme === st.id;
+                const locked = st.pro && !isPro;
+                return `
+                  <button
+                    type="button"
+                    data-action="select-style-theme"
+                    data-style-id="${st.id}"
+                    class="p-3 rounded-2xl border text-left transition space-y-1"
+                    style="background-color: ${active ? 'var(--accent-soft)' : 'var(--bg-input)'}; border-color: ${
+                      active ? 'var(--accent-border)' : 'var(--border-hairline)'
+                    };"
+                  >
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="text-xs font-extrabold truncate" style="color: ${active ? 'var(--accent)' : 'var(--text-main)'};">${escapeHtml(
+                  st.title
+                )}</span>
+                      ${
+                        st.pro
+                          ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded uppercase shrink-0" style="background-color: var(--accent-soft); color: var(--accent);">${
+                              locked ? '🔒 PRO' : 'PRO'
+                            }</span>`
+                          : ''
+                      }
+                    </div>
+                    <div class="text-[10px] leading-snug" style="color: var(--text-muted);">${escapeHtml(st.desc)}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Палитра неоновых цветов -->
+            <div class="pt-1 space-y-2">
+              <div class="text-xs font-bold" style="color: var(--text-sub);">Неоновый акцент</div>
+              <div class="grid grid-cols-2 gap-2">
+                ${NEON_COLORS.map((col) => {
+                  const active = appState.settings.colorTheme === col.id;
+                  const locked = col.pro && !isPro;
+                  return `
+                    <button
+                      type="button"
+                      data-action="select-color-theme"
+                      data-color-id="${col.id}"
+                      class="p-2.5 rounded-2xl border flex items-center justify-between gap-2 text-left transition"
+                      style="background-color: var(--bg-input); border-color: ${
+                        active ? 'var(--accent-border)' : 'var(--border-hairline)'
+                      }; box-shadow: ${active ? '0 0 16px -4px var(--accent-glow)' : 'none'};"
+                    >
+                      <div class="flex items-center gap-2 min-w-0">
+                        <span
+                          class="w-5 h-5 rounded-full shrink-0"
+                          style="background-color: ${col.hex}; box-shadow: 0 0 10px ${col.hex};"
+                        ></span>
+                        <span class="text-[11px] font-bold truncate">${escapeHtml(col.title)}</span>
+                      </div>
+                      ${
+                        col.pro
+                          ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded shrink-0" style="background-color: var(--accent-soft); color: var(--accent);">${
+                              locked ? '🔒' : 'PRO'
+                            }</span>`
+                          : `<span class="text-[10px] font-bold shrink-0" style="color: ${active ? 'var(--accent)' : 'var(--text-muted)'};">${
+                              active ? '✓' : 'Free'
+                            }</span>`
+                      }
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </section>
+
+          <!-- Валюта -->
+          <section class="surface-card p-4 space-y-2.5">
+            <h2 class="text-sm font-bold">Валюта отображения</h2>
+            <div class="grid grid-cols-4 gap-1.5">
+              ${CURRENCIES.map((c) => {
+                const active = appState.settings.currency === c;
+                return `<button type="button" data-action="select-currency" data-currency="${c}" class="py-2 rounded-xl text-xs font-extrabold border transition" style="background-color: ${
+                  active ? 'var(--accent-soft)' : 'var(--bg-input)'
+                }; color: ${active ? 'var(--accent)' : 'var(--text-sub)'}; border-color: ${
+                  active ? 'var(--accent-border)' : 'var(--border-hairline)'
+                };">${c}</button>`;
+              }).join('')}
+            </div>
+          </section>
+        `;
+      }
+
+      function buildHistoryChartsHtml(isPro) {
+        if (!isPro) {
+          return `
+            <section class="surface-card-neon p-4 flex items-center justify-between gap-3">
+              <div class="space-y-1 min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-sm">📊</span>
+                  <h2 class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--accent);">Диаграммы доходов и расходов</h2>
+                </div>
+                <p class="text-[11px] leading-snug" style="color: var(--text-sub);">
+                  Визуальная аналитика поступлений, трат и распределения по целям доступна в Pro.
+                </p>
+              </div>
+              <button
+                type="button"
+                data-action="switch-tab"
+                data-tab="pro"
+                class="px-3 py-2 rounded-xl text-xs font-extrabold btn-neon shrink-0"
+              >
+                Открыть Pro
+              </button>
+            </section>
+          `;
+        }
+
+        const incomeTotal = appState.history
+          .filter((tx) => tx.kind === 'distribution' || tx.kind === 'adjustment')
+          .reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
+
+        const expenseTotal = appState.history
+          .filter((tx) => tx.kind === 'withdraw')
+          .reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
+
+        const flowSum = incomeTotal + expenseTotal;
+        const incomePct = flowSum > 0 ? Math.round((incomeTotal / flowSum) * 100) : 100;
+        const expensePct = flowSum > 0 ? Math.max(0, 100 - incomePct) : 0;
+
+        const radius = 36;
+        const circumference = 2 * Math.PI * radius;
+        const incomeArc = (incomePct / 100) * circumference;
+        const expenseArc = (expensePct / 100) * circumference;
+
+        const byGoalMap = new Map();
+        appState.history.forEach((tx) => {
+          if (tx.kind === 'withdraw' || !Array.isArray(tx.items)) return;
+          tx.items.forEach((it) => {
+            const d = Math.max(0, Number(it.delta) || 0);
+            if (d <= 0) return;
+            const prev = byGoalMap.get(it.goalId) || { title: it.goalTitle, emoji: it.emoji, total: 0 };
+            prev.total += d;
+            byGoalMap.set(it.goalId, prev);
+          });
+        });
+
+        const goalBars = Array.from(byGoalMap.values()).sort((a, b) => b.total - a.total);
+        const maxGoalVal = goalBars.length > 0 ? goalBars[0].total : 1;
+
+        return `
+          <section class="surface-card-neon p-4 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm font-bold">Аналитика доходов и расходов</h2>
+              <button
+                type="button"
+                data-action="export-monthly-pdf"
+                class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold border transition"
+                style="background-color: var(--accent-soft); color: var(--accent); border-color: var(--accent-border);"
+              >
+                📄 Отчёт за месяц (PDF)
+              </button>
+            </div>
+
+            <div class="p-3 rounded-2xl border flex items-center gap-4" style="background-color: var(--bg-input); border-color: var(--border-hairline);">
+              <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
+                <svg viewBox="0 0 96 96" class="w-24 h-24 -rotate-90 overflow-visible">
+                  <defs>
+                    <filter id="neonGlowSvg" x="-30%" y="-30%" width="160%" height="160%">
+                      <feGaussianBlur stdDeviation="2.6" result="blur" />
+                      <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
+                  </defs>
+                  <circle cx="48" cy="48" r="${radius}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="10" />
+                  <circle
+                    cx="48"
+                    cy="48"
+                    r="${radius}"
+                    fill="none"
+                    stroke="var(--accent)"
+                    stroke-width="10"
+                    stroke-linecap="round"
+                    stroke-dasharray="${incomeArc} ${circumference}"
+                    filter="url(#neonGlowSvg)"
+                  />
+                  ${
+                    expenseArc > 0
+                      ? `<circle
+                          cx="48"
+                          cy="48"
+                          r="${radius}"
+                          fill="none"
+                          stroke="#FB7185"
+                          stroke-width="10"
+                          stroke-linecap="round"
+                          stroke-dasharray="${expenseArc} ${circumference}"
+                          stroke-dashoffset="${-incomeArc}"
+                        />`
+                      : ''
+                  }
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span class="text-xs font-extrabold tabular-nums" style="color: var(--accent);">${incomePct}%</span>
+                  <span class="text-[9px]" style="color: var(--text-muted);">доходы</span>
+                </div>
+              </div>
+
+              <div class="flex-1 space-y-2 min-w-0">
+                <div>
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span class="flex items-center gap-1.5" style="color: var(--text-sub);">
+                      <span class="w-2 h-2 rounded-full inline-block" style="background-color: var(--accent); box-shadow: 0 0 8px var(--accent);"></span>
+                      Доходы (пополнения)
+                    </span>
+                    <span class="font-bold tabular-nums">${incomePct}%</span>
+                  </div>
+                  <div class="text-sm font-extrabold tabular-nums mt-0.5" style="color: var(--accent);">+${formatMoney(incomeTotal)}</div>
+                </div>
+
+                <div class="pt-1.5 border-t" style="border-color: var(--border-hairline);">
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span class="flex items-center gap-1.5" style="color: var(--text-sub);">
+                      <span class="w-2 h-2 rounded-full inline-block" style="background-color: #FB7185;"></span>
+                      Расходы (списания)
+                    </span>
+                    <span class="font-bold tabular-nums">${expensePct}%</span>
+                  </div>
+                  <div class="text-sm font-extrabold tabular-nums mt-0.5" style="color: #FB7185;">−${formatMoney(expenseTotal)}</div>
+                </div>
+              </div>
+            </div>
+
+            ${
+              goalBars.length > 0
+                ? `<div class="p-3 rounded-2xl border space-y-2" style="background-color: var(--bg-input); border-color: var(--border-hairline);">
+                    <div class="text-[11px] font-bold" style="color: var(--text-sub);">Поступления по целям</div>
+                    ${goalBars
+                      .map((gb) => {
+                        const w = Math.max(8, Math.round((gb.total / maxGoalVal) * 100));
+                        return `
+                          <div class="space-y-1">
+                            <div class="flex items-center justify-between text-[11px] tabular-nums">
+                              <span class="truncate font-semibold">${gb.emoji} ${escapeHtml(gb.title)}</span>
+                              <span class="font-bold shrink-0" style="color: var(--accent);">+${formatMoney(gb.total)}</span>
+                            </div>
+                            <div class="w-full h-1.5 rounded-full overflow-hidden" style="background-color: rgba(255,255,255,0.06);">
+                              <div class="h-full progress-neon-bar rounded-full" style="width: ${w}%;"></div>
+                            </div>
+                          </div>
+                        `;
+                      })
+                      .join('')}
+                  </div>`
+                : ''
+            }
+          </section>
+        `;
+      }
+
+      function renderHistoryTab(container) {
+        const isPro = hasActivePro();
+        const filter = appState.historyFilter || 'all';
+        const filtered = appState.history.filter((entry) => {
+          if (filter === 'all') return true;
+          return entry.kind === filter;
+        });
+
+        const filterDefs = [
+          { id: 'all', label: 'Все' },
+          { id: 'distribution', label: 'Поступления' },
+          { id: 'withdraw', label: 'Списания' },
+          { id: 'adjustment', label: 'Пополнения' }
+        ];
+
+        container.innerHTML = `
+          ${buildHistoryChartsHtml(isPro)}
+
+          <!-- Фильтры истории -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            ${filterDefs
+              .map((f) => {
+                const active = filter === f.id;
+                return `<button type="button" data-action="set-history-filter" data-filter="${f.id}" class="py-2 px-2 rounded-xl text-[11px] font-bold border transition truncate" style="background-color: ${
+                  active ? 'var(--accent-soft)' : 'var(--bg-surface)'
+                }; color: ${active ? 'var(--accent)' : 'var(--text-sub)'}; border-color: ${
+                  active ? 'var(--accent-border)' : 'var(--border-hairline)'
+                };">${f.label}</button>`;
+              })
+              .join('')}
+          </div>
+
+          <!-- Лента операций -->
+          <section class="space-y-2.5">
+            ${
+              filtered.length === 0
+                ? `<div class="surface-card p-6 text-center text-xs" style="color: var(--text-muted);">Операций в этой категории нет</div>`
+                : filtered
+                    .map((entry) => {
+                      const isWithdraw = entry.kind === 'withdraw';
+                      const sign = isWithdraw ? '−' : '+';
+                      const amountColor = isWithdraw ? '#FB7185' : 'var(--accent)';
+                      const typeBadge =
+                        entry.kind === 'withdraw'
+                          ? 'Списание'
+                          : entry.kind === 'adjustment'
+                          ? 'Пополнение цели'
+                          : 'Распределение';
+
+                      return `
+                        <article class="surface-card p-3.5 space-y-2">
+                          <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                              <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-xs font-bold truncate">${escapeHtml(entry.source)}</span>
+                                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded" style="background-color: var(--bg-input); color: var(--text-sub);">${typeBadge}</span>
+                              </div>
+                              <div class="text-[11px] mt-1 flex items-center gap-1" style="color: var(--text-muted);">
+                                <span>🗓️</span>
+                                <span>${escapeHtml(formatFullDateTime(entry.timestamp))}</span>
+                              </div>
+                            </div>
+
+                            <div class="flex items-center gap-1.5 shrink-0">
+                              <span class="text-sm font-extrabold tabular-nums" style="color: ${amountColor};">
+                                ${sign}${formatMoney(entry.amount)}
+                              </span>
+                              <button
+                                type="button"
+                                data-action="delete-history-entry"
+                                data-tx-id="${escapeHtml(entry.id)}"
+                                class="px-2 py-1 rounded-lg text-[11px] font-semibold border transition"
+                                style="background-color: rgba(244, 63, 94, 0.12); color: #FB7185; border-color: rgba(244, 63, 94, 0.3);"
+                                title="Удалить запись и пересчитать балансы"
+                              >
+                                🗑️
+                              </button>
+                            </div>
+                          </div>
+
+                          ${
+                            Array.isArray(entry.items) && entry.items.length > 0
+                              ? `<div class="pt-1.5 border-t space-y-1 text-xs" style="border-color: var(--border-hairline); color: var(--text-sub);">
+                                  ${entry.items
+                                    .map((it) => {
+                                      const d = Number(it.delta) || 0;
+                                      return `<div class="flex items-center justify-between tabular-nums">
+                                        <span class="truncate">${it.emoji} ${escapeHtml(it.goalTitle)}</span>
+                                        <span class="font-semibold" style="color: var(--text-main);">${d >= 0 ? '+' : '−'}${formatMoney(
+                                        Math.abs(d)
+                                      )}</span>
+                                      </div>`;
+                                    })
+                                    .join('')}
+                                </div>`
+                              : ''
+                          }
+                        </article>
+                      `;
+                    })
+                    .join('')
+            }
+          </section>
+        `;
+      }
+
+      function renderProTab(container) {
+        const trialActive = isTrialCurrentlyActive();
+        const chosen = TARIFFS.find((t) => t.id === appState.selectedTariffId) || TARIFFS[1];
+
+        const proAdvantages = [
+          { icon: '♾️', title: 'Безлимитные цели', desc: 'Создавайте неограниченное количество финансовых целей' },
+          { icon: '🎛️', title: 'Возможность менять приоритет вручную', desc: 'Точная настройка процентов для Высокого, Среднего и Низкого приоритетов' },
+          { icon: '📊', title: 'Диаграммы доходов и расходов', desc: 'Наглядная неоновая аналитика поступлений, трат и прогресса по целям' },
+          { icon: '🎨', title: 'Больше цветов и тем оформления', desc: 'Все неоновые оттенки и стили: Кибер-стекло, OLED и Неоновый градиент' },
+          { icon: '📄', title: 'Возможность выгрузки месячных отчётов в PDF', desc: 'Экспорт детализированного отчёта по доходам, расходам и целям в один клик' }
+        ];
+
+        container.innerHTML = `
+          <!-- Статус Pro и 1-дневный тест подписки -->
+          <section class="surface-card-neon p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-2xl shrink-0">⭐</span>
+                <div class="min-w-0">
+                  <h2 class="text-base font-extrabold">Подписка AimPay Pro</h2>
+                  <p class="text-[11px] truncate" style="color: var(--text-sub);">
+                    ${
+                      appState.isPro
+                        ? `Подписка активна • ${escapeHtml(appState.proPlanLabel || 'Pro')}`
+                        : trialActive
+                        ? 'Тестовый период на 1 день активен'
+                        : 'Максимум контроля над вашими целями'
+                    }
+                  </p>
+                </div>
+              </div>
+              <span
+                class="text-[10px] font-extrabold px-2.5 py-1 rounded-xl border uppercase shrink-0"
+                style="background-color: var(--accent-soft); color: var(--accent); border-color: var(--accent-border);"
+              >
+                ${appState.isPro ? 'PRO ACTIVE' : trialActive ? 'ТЕСТ 1 ДЕНЬ' : 'FREE'}
+              </span>
+            </div>
+
+            ${
+              trialActive
+                ? `<div class="p-3 rounded-2xl border space-y-2" style="background-color: var(--bg-input); border-color: var(--accent-border);">
+                    <div class="flex items-center justify-between text-xs">
+                      <span style="color: var(--text-sub);">Осталось времени теста:</span>
+                      <span id="trial-countdown-value" class="font-extrabold tabular-nums" style="color: var(--accent);">
+                        ${formatCountdown(appState.proTrialEndsAt - Date.now())}
+                      </span>
+                    </div>
+                    <p class="text-[11px]" style="color: var(--text-muted);">
+                      По истечении 24 часов настройки автоматически вернутся к состоянию до запуска теста.
+                    </p>
+                    <button
+                      type="button"
+                      data-action="finish-trial-now"
+                      class="w-full py-2 rounded-xl text-xs font-bold border transition"
+                      style="background-color: var(--bg-surface-2); color: var(--text-sub); border-color: var(--border-hairline);"
+                    >
+                      Завершить тест сейчас (проверить откат)
+                    </button>
+                  </div>`
+                : !appState.isPro
+                ? `<div class="p-3 rounded-2xl border space-y-2" style="background-color: var(--bg-input); border-color: var(--border-hairline);">
+                    <div class="text-xs font-bold">Тест Pro на 1 день (24 часа)</div>
+                    <p class="text-[11px]" style="color: var(--text-sub);">
+                      Попробуйте все функции Pro бесплатно в течение 1 дня. После окончания все настройки откатятся к прежним.
+                    </p>
+                    <button
+                      type="button"
+                      data-action="start-pro-trial-1d"
+                      class="w-full py-2.5 rounded-xl text-xs font-extrabold border transition"
+                      style="background-color: var(--accent-soft); color: var(--accent); border-color: var(--accent-border);"
+                    >
+                      Попробовать Pro на 1 день
+                    </button>
+                  </div>`
+                : ''
+            }
+          </section>
+
+          <!-- Тарифные планы в Telegram Stars (249 / 699 / 1299 / 2299) -->
+          <section class="surface-card p-4 space-y-2.5">
+            <h3 class="text-sm font-bold">Подписка за Telegram Stars</h3>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              ${TARIFFS.map((t) => {
+                const selected = t.id === chosen.id;
+                return `
+                  <button
+                    type="button"
+                    data-action="select-tariff"
+                    data-tariff-id="${t.id}"
+                    class="relative p-3 pt-3.5 rounded-2xl border text-left transition flex flex-col justify-between gap-1.5"
+                    style="background-color: var(--bg-input); border-color: ${
+                      selected ? 'var(--accent-border)' : 'var(--border-hairline)'
+                    }; box-shadow: ${selected ? '0 0 18px -4px var(--accent-glow)' : 'none'};"
+                  >
+                    ${
+                      t.discountBadge
+                        ? `<span
+                            class="text-[10px] font-extrabold px-2 py-0.5 rounded-full self-start"
+                            style="background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--btn-ink);"
+                          >
+                            ${escapeHtml(t.discountBadge)}
+                          </span>`
+                        : `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full self-start" style="background-color: var(--bg-surface); color: var(--text-muted);">Базовый</span>`
+                    }
+                    <div>
+                      <div class="text-xs font-bold mt-0.5">${escapeHtml(t.period)}</div>
+                      <div class="text-lg font-extrabold tabular-nums mt-0.5" style="color: var(--accent);">${t.stars} ★</div>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <button
+              type="button"
+              data-action="open-stars-checkout"
+              data-tariff-id="${escapeHtml(chosen.id)}"
+              class="w-full py-3.5 rounded-2xl text-sm font-extrabold tabular-nums btn-neon mt-1"
+            >
+              ${appState.isPro ? `Продлить Pro (${chosen.period}) • ${chosen.stars} ★` : `Оформить на ${chosen.period} • ${chosen.stars} ★`}
+            </button>
+          </section>
+
+          <!-- Преимущества подписки Pro -->
+          <section class="surface-card p-4 space-y-2.5">
+            <h3 class="text-sm font-bold">Преимущества подписки Pro</h3>
+            <div class="space-y-2">
+              ${proAdvantages
+                .map(
+                  (adv) => `<div class="p-3 rounded-2xl border flex items-start gap-2.5" style="background-color: var(--bg-input); border-color: var(--border-hairline);">
+                    <span class="text-lg leading-none mt-0.5 shrink-0">${adv.icon}</span>
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold">${escapeHtml(adv.title)}</div>
+                      <div class="text-[11px] mt-0.5 leading-snug" style="color: var(--text-sub);">${escapeHtml(adv.desc)}</div>
+                    </div>
+                  </div>`
+                )
+                .join('')}
+            </div>
+          </section>
+        `;
+      }
+
+      /* =====================================================================
+         9. Шапка, навигация и обработка событий
+         ===================================================================== */
+      function syncShellChrome() {
+        const isPro = hasActivePro();
+
+        document.querySelectorAll('[data-nav-tab]').forEach((btn) => {
+          const tab = btn.getAttribute('data-nav-tab');
+          const active = tab === appState.activeTab;
+          btn.style.backgroundColor = active ? 'var(--accent-soft)' : 'transparent';
+          btn.style.color = active ? 'var(--accent)' : 'var(--text-sub)';
+        });
+
+        const proPill = document.getElementById('pro-status-pill');
+        if (proPill) {
+          proPill.classList.toggle('hidden', !isPro);
+          proPill.textContent = isTrialCurrentlyActive() ? 'PRO • 1 ДЕНЬ' : 'PRO';
+        }
+
+        const totalBalanceEl = document.getElementById('header-total-balance');
+        if (totalBalanceEl) {
+          const totalActive = getActiveGoals().reduce((sum, g) => sum + (Number(g.current) || 0), 0);
+          totalBalanceEl.textContent = formatMoney(totalActive);
+        }
+
+        const captions = {
+          home: 'Быстрый ввод и расчёт по приоритетам',
+          goals: 'Управление целями и прогрессом',
+          settings: 'Режимы приоритетов, стили и неон',
+          history: 'История операций и аналитика',
+          pro: 'Подписка Pro за Telegram Stars'
+        };
+        const captionEl = document.getElementById('header-caption');
+        if (captionEl) {
+          captionEl.textContent = captions[appState.activeTab] || captions.home;
+        }
+      }
+
+      function renderApp() {
+        try {
+          checkTrialExpiration(true);
+          applyVisualThemes();
+          syncShellChrome();
+
+          const viewport = document.getElementById('main-viewport');
+          if (!viewport) return;
+          viewport.className = 'flex-1 overflow-y-auto scroll-thin px-4 pt-3.5 pb-6 space-y-3.5 tab-enter';
+
+          switch (appState.activeTab) {
+            case 'goals':
+              renderGoalsTab(viewport);
+              break;
+            case 'settings':
+              renderSettingsTab(viewport);
+              break;
+            case 'history':
+              renderHistoryTab(viewport);
+              break;
+            case 'pro':
+              renderProTab(viewport);
+              break;
+            case 'home':
+            default:
+              renderHomeTab(viewport);
+              break;
+          }
+        } catch (err) {
+          console.error('Ошибка рендера AimPay:', err);
+          appState = createDefaultState();
+          applyVisualThemes();
+          syncShellChrome();
+          const viewport = document.getElementById('main-viewport');
+          if (viewport) renderHomeTab(viewport);
+        }
+      }
+
+      function bindEvents() {
+        document.addEventListener('click', (event) => {
+          const target = event.target instanceof Element ? event.target.closest('[data-action], [data-role]') : null;
+          if (!target) {
+            const overlay = document.getElementById('modal-overlay');
+            if (overlay && event.target === overlay) closeModal();
+            return;
+          }
+
+          const role = target.getAttribute('data-role');
+          if (role === 'pick-emoji') {
+            const em = target.getAttribute('data-emoji') || '🎯';
+            const hidden = document.getElementById('goal-form-emoji');
+            if (hidden) hidden.value = em;
+            const grid = document.getElementById('modal-emoji-grid');
+            if (grid) {
+              grid.querySelectorAll('[data-role="pick-emoji"]').forEach((b) => {
+                const isSel = b.getAttribute('data-emoji') === em;
+                b.style.backgroundColor = isSel ? 'var(--accent-soft)' : 'var(--bg-input)';
+                b.style.borderColor = isSel ? 'var(--accent-border)' : 'var(--border-hairline)';
+              });
+            }
+            haptic('selection');
+            return;
+          }
+
+          if (role === 'pick-prio') {
+            const k = target.getAttribute('data-prio') || 'medium';
+            const hidden = document.getElementById('goal-form-priority');
+            if (hidden) hidden.value = k;
+            const grid = document.getElementById('modal-prio-grid');
+            if (grid) {
+              grid.querySelectorAll('[data-role="pick-prio"]').forEach((b) => {
+                const pk = b.getAttribute('data-prio');
+                const pm = PRIORITIES[pk] || PRIORITIES.medium;
+                const isSel = pk === k;
+                b.style.backgroundColor = isSel ? pm.bg : 'var(--bg-input)';
+                b.style.color = isSel ? pm.color : 'var(--text-sub)';
+                b.style.borderColor = isSel ? pm.border : 'var(--border-hairline)';
+              });
+            }
+            haptic('selection');
+            return;
+          }
+
+          if (role === 'set-adjust-dir') {
+            const dir = target.getAttribute('data-dir') === 'withdraw' ? 'withdraw' : 'deposit';
+            const form = document.getElementById('goal-adjust-form');
+            if (form) {
+              form.setAttribute('data-direction', dir);
+              const subBtn = form.querySelector('button[type="submit"]');
+              if (subBtn) {
+                subBtn.textContent = dir === 'withdraw' ? 'Подтвердить списание' : 'Подтвердить пополнение';
+              }
+              form.querySelectorAll('[data-role="set-adjust-dir"]').forEach((b) => {
+                const isDep = b.getAttribute('data-dir') === 'deposit';
+                const isWit = b.getAttribute('data-dir') === 'withdraw';
+                if (isDep) {
+                  b.style.backgroundColor = dir === 'deposit' ? 'var(--accent-soft)' : 'var(--bg-input)';
+                  b.style.color = dir === 'deposit' ? 'var(--accent)' : 'var(--text-sub)';
+                  b.style.borderColor = dir === 'deposit' ? 'var(--accent-border)' : 'var(--border-hairline)';
+                }
+                if (isWit) {
+                  b.style.backgroundColor = dir === 'withdraw' ? 'rgba(244, 63, 94, 0.16)' : 'var(--bg-input)';
+                  b.style.color = dir === 'withdraw' ? '#FB7185' : 'var(--text-sub)';
+                  b.style.borderColor = dir === 'withdraw' ? 'rgba(244, 63, 94, 0.4)' : 'var(--border-hairline)';
+                }
+              });
+            }
+            haptic('selection');
+            return;
+          }
+
+          if (role === 'adjust-preset') {
+            const val = target.getAttribute('data-val') || '1000';
+            const inp = document.getElementById('adjust-form-amount');
+            if (inp) inp.value = val;
+            haptic('impact', 'light');
+            return;
+          }
+
+          const action = target.getAttribute('data-action');
+          if (!action) return;
+
+          switch (action) {
+            case 'switch-tab':
+              appState.activeTab = target.getAttribute('data-tab') || 'home';
+              persistState(true);
+              haptic('selection');
+              renderApp();
+              break;
+
+            case 'close-modal':
+              closeModal();
+              break;
+
+            case 'add-amount-preset': {
+              const add = Number(target.getAttribute('data-preset')) || 0;
+              const cur = Math.max(0, Math.floor(Number(appState.draftAmount) || 0));
+              appState.draftAmount = String(cur + add);
+              appState.manualOverrides = {};
+              persistState(true);
+              const inputEl = document.getElementById('draft-amount-input');
+              if (inputEl) inputEl.value = appState.draftAmount;
+              updateHomePreviewDom();
+              haptic('impact', 'light');
+              showToast(`+${formatMoney(add)} к сумме`, '+');
+              break;
+            }
+
+            case 'pick-source':
+              appState.draftSource = target.getAttribute('data-source') || '';
+              persistState(true);
+              haptic('selection');
+              renderApp();
+              break;
+
+            case 'clear-draft':
+              appState.draftAmount = '';
+              appState.manualOverrides = {};
+              persistState(true);
+              const inputEl = document.getElementById('draft-amount-input');
+              if (inputEl) inputEl.value = '';
+              updateHomePreviewDom();
+              break;
+
+            case 'clear-fixed-reserve':
+              appState.settings.fixedReserveAmount = 0;
+              appState.manualOverrides = {};
+              persistState(true);
+              const resInp = document.getElementById('fixed-reserve-input');
+              if (resInp) resInp.value = '0';
+              showToast('Фикс-резерв очищен', '✓');
+              break;
+
+            case 'reset-overrides':
+              appState.manualOverrides = {};
+              persistState(true);
+              updateHomePreviewDom();
+              showToast('Ручные правки сброшены', '✓');
+              break;
+
+            case 'execute-distribution':
+              executeDistribution();
+              break;
+
+            case 'open-new-goal':
+              openGoalEditorModal(null);
+              break;
+
+            case 'edit-goal': {
+              const g = appState.goals.find((item) => item.id === target.getAttribute('data-goal-id'));
+              if (g) openGoalEditorModal(g);
+              break;
+            }
+
+            case 'delete-goal':
+              deleteGoalById(target.getAttribute('data-goal-id'));
+              break;
+
+            case 'toggle-archive-goal':
+              toggleGoalArchive(target.getAttribute('data-goal-id'));
+              break;
+
+            case 'set-goals-filter':
+              appState.goalsFilter = target.getAttribute('data-filter') || 'active';
+              persistState(true);
+              renderApp();
+              break;
+
+            case 'open-adjust-modal':
+              openGoalAdjustModal(
+                target.getAttribute('data-goal-id'),
+                target.getAttribute('data-direction') || 'deposit'
+              );
+              break;
+
+            case 'select-free-mode': {
+              const modeId = target.getAttribute('data-mode-id');
+              const modeObj = FREE_MODES.find((m) => m.id === modeId);
+              if (modeObj) {
+                appState.activeModeId = modeObj.id;
+                appState.settings.priorities = { ...modeObj.priorities };
+                appState.manualOverrides = {};
+                persistState(true);
+                haptic('selection');
+                renderApp();
+                showToast(`Режим «${modeObj.name}» (${modeObj.priorities.high}/${modeObj.priorities.medium}/${modeObj.priorities.low})`, '✓');
+              }
+              break;
+            }
+
+            case 'locked-pro-feature':
+              haptic('notification', 'warning');
+              showToast('Ручная настройка приоритетов доступна с подпиской Pro', '🔒');
+              break;
+
+            case 'balance-priorities-100': {
+              if (!hasActivePro()) return;
+              const pr = appState.settings.priorities;
+              const sum = (Number(pr.high) || 0) + (Number(pr.medium) || 0) + (Number(pr.low) || 0);
+              if (sum <= 0) {
+                appState.settings.priorities = { high: 50, medium: 30, low: 20 };
+              } else {
+                const h = Math.round(((Number(pr.high) || 0) / sum) * 100);
+                const m = Math.round(((Number(pr.medium) || 0) / sum) * 100);
+                const l = Math.max(0, 100 - h - m);
+                appState.settings.priorities = { high: h, medium: m, low: l };
+              }
+              appState.manualOverrides = {};
+              persistState(true);
+              haptic('notification', 'success');
+              renderApp();
+              showToast('Проценты выровнены до 100%', '✓');
+              break;
+            }
+
+            case 'select-style-theme': {
+              const styleId = target.getAttribute('data-style-id') || 'neon';
+              const styleObj = STYLE_THEMES.find((s) => s.id === styleId);
+              if (!styleObj) return;
+              if (styleObj.pro && !hasActivePro()) {
+                haptic('notification', 'warning');
+                showToast(`Стиль «${styleObj.title}» доступен в Pro`, '🔒');
+                return;
+              }
+              appState.settings.styleTheme = styleObj.id;
+              persistState(true);
+              haptic('selection');
+              renderApp();
+              showToast(`Стиль: ${styleObj.title}`, '✦');
+              break;
+            }
+
+            case 'select-color-theme': {
+              const colorId = target.getAttribute('data-color-id') || 'purple';
+              const colorObj = NEON_COLORS.find((c) => c.id === colorId);
+              if (!colorObj) return;
+              if (colorObj.pro && !hasActivePro()) {
+                haptic('notification', 'warning');
+                showToast(`Цвет «${colorObj.title}» доступен в Pro`, '🔒');
+                return;
+              }
+              appState.settings.colorTheme = colorObj.id;
+              persistState(true);
+              haptic('selection');
+              renderApp();
+              showToast(`Цвет: ${colorObj.title}`, '✦');
+              break;
+            }
+
+            case 'select-currency':
+              appState.settings.currency = target.getAttribute('data-currency') || '₽';
+              persistState(true);
+              haptic('selection');
+              renderApp();
+              showToast(`Валюта: ${appState.settings.currency}`, '✓');
+              break;
+
+            case 'set-history-filter':
+              appState.historyFilter = target.getAttribute('data-filter') || 'all';
+              persistState(true);
+              renderApp();
+              break;
+
+            case 'delete-history-entry':
+              deleteHistoryEntry(target.getAttribute('data-tx-id'));
+              break;
+
+            case 'export-monthly-pdf':
+              exportMonthlyPdfReport();
+              break;
+
+            case 'start-pro-trial-1d':
+              startOneDayProTrial();
+              break;
+
+            case 'finish-trial-now':
+              rollbackExpiredTrial(false);
+              break;
+
+            case 'select-tariff':
+              appState.selectedTariffId = target.getAttribute('data-tariff-id') || '3m';
+              persistState(true);
+              haptic('selection');
+              renderApp();
+              break;
+
+            case 'open-stars-checkout': {
+              const tariff = TARIFFS.find((t) => t.id === target.getAttribute('data-tariff-id')) || TARIFFS[1];
+              openStarsCheckoutModal(tariff);
+              break;
+            }
+
+            case 'confirm-stars-payment': {
+              const tariff = TARIFFS.find((t) => t.id === target.getAttribute('data-tariff-id')) || TARIFFS[1];
+              appState.isPro = true;
+              appState.proPlanLabel = `${tariff.period} (${tariff.stars} ★)`;
+              appState.proTrialEndsAt = null;
+              appState.preTrialSnapshot = null;
+              persistState(true);
+              closeModal();
+              haptic('notification', 'success');
+              renderApp();
+              showToast(`Подписка Pro оформлена на ${tariff.period}!`, '⭐');
+              break;
+            }
+
+            default:
+              break;
+          }
+        });
+
+        document.addEventListener('input', (event) => {
+          const el = event.target instanceof Element ? event.target : null;
+          if (!el) return;
+
+          if (el.id === 'draft-amount-input') {
+            const digitsOnly = String(el.value || '').replace(/\D+/g, '');
+            if (el.value !== digitsOnly) {
+              el.value = digitsOnly;
+            }
+            appState.draftAmount = digitsOnly;
+            appState.manualOverrides = {};
+            persistState(true);
+            updateHomePreviewDom();
+            return;
+          }
+
+          if (el.id === 'draft-source-input') {
+            appState.draftSource = el.value;
+            persistState(true);
+            return;
+          }
+
+          if (el.id === 'fixed-reserve-input') {
+            const cleaned = Math.max(0, Math.floor(Number(String(el.value || '').replace(/\D+/g, '')) || 0));
+            appState.settings.fixedReserveAmount = cleaned;
+            appState.manualOverrides = {};
+            persistState(true);
+            return;
+          }
+
+          const role = el.getAttribute('data-role');
+          if (role === 'prio-range' && hasActivePro()) {
+            const pKey = el.getAttribute('data-prio-key');
+            if (pKey && Object.prototype.hasOwnProperty.call(appState.settings.priorities, pKey)) {
+              appState.settings.priorities[pKey] = Number(el.value) || 0;
+              appState.activeModeId = 'custom';
+              appState.manualOverrides = {};
+              persistState(true);
+              haptic('selection');
+              renderApp();
+              const fresh = document.querySelector(`[data-role="prio-range"][data-prio-key="${pKey}"]`);
+              if (fresh) fresh.focus();
+            }
+          }
+        });
+
+        document.addEventListener('change', (event) => {
+          const el = event.target instanceof Element ? event.target : null;
+          if (!el) return;
+
+          if (el.id === 'goal-form-nolimit') {
+            const box = document.getElementById('goal-target-box');
+            if (box) {
+              box.classList.toggle('opacity-45', el.checked);
+              box.classList.toggle('pointer-events-none', el.checked);
+            }
+            return;
+          }
+
+          const role = el.getAttribute('data-role');
+          if (role === 'manual-override') {
+            const gId = el.getAttribute('data-goal-id');
+            if (gId) {
+              const cleaned = Math.max(0, Math.floor(Number(String(el.value || '').replace(/\D+/g, '')) || 0));
+              appState.manualOverrides[gId] = cleaned;
+              persistState(true);
+              updateHomePreviewDom();
+            }
+            return;
+          }
+
+          if (role === 'toggle-setting') {
+            const key = el.getAttribute('data-setting-key');
+            if (key && Object.prototype.hasOwnProperty.call(appState.settings, key)) {
+              if (key === 'fixedReserveEnabled' && !hasActivePro()) {
+                el.checked = Boolean(appState.settings.fixedReserveEnabled);
+                haptic('notification', 'warning');
+                showToast('Режим фикс-резерва доступен в Pro', '🔒');
+                return;
+              }
+              appState.settings[key] = Boolean(el.checked);
+              appState.manualOverrides = {};
+              persistState(true);
+              haptic('selection');
+              if (key === 'fixedReserveEnabled') {
+                renderApp();
+              }
+              showToast('Настройка сохранена', '✓');
+            }
+          }
+        });
+
+        document.addEventListener('submit', (event) => {
+          const form = event.target instanceof HTMLFormElement ? event.target : null;
+          if (!form) return;
+          event.preventDefault();
+
+          if (form.id === 'goal-editor-form') {
+            const editingId = form.getAttribute('data-editing-id') || null;
+            saveGoalForm(
+              {
+                title: document.getElementById('goal-form-title')?.value || '',
+                emoji: document.getElementById('goal-form-emoji')?.value || '🎯',
+                priority: document.getElementById('goal-form-priority')?.value || 'medium',
+                current: document.getElementById('goal-form-current')?.value || 0,
+                target: document.getElementById('goal-form-target')?.value || 0,
+                noLimit: Boolean(document.getElementById('goal-form-nolimit')?.checked)
+              },
+              editingId
+            );
+            return;
+          }
+
+          if (form.id === 'goal-adjust-form') {
+            executeGoalAdjust(
+              form.getAttribute('data-goal-id'),
+              form.getAttribute('data-direction') || 'deposit',
+              document.getElementById('adjust-form-amount')?.value || 0,
+              document.getElementById('adjust-form-note')?.value || ''
+            );
+          }
+        });
+      }
+
+      /* =====================================================================
+         10. Безопасный запуск приложения и инициализация Telegram WebApp
+         ===================================================================== */
+      function initTelegramWebAppSafe() {
+        try {
+          const tg = window.Telegram && window.Telegram.WebApp;
+          if (!tg) return;
+          if (typeof tg.ready === 'function') {
+            tg.ready();
+          }
+          if (typeof tg.expand === 'function') {
+            tg.expand();
+          }
+        } catch (_) {
+          // Безопасный пропуск, если SDK недоступен в обычном браузере
+        }
+      }
+
+      function initApp() {
+        try {
+          checkTrialExpiration(true);
+          bindEvents();
+          renderApp();
+          startTrialCountdownTicker();
+        } catch (err) {
+          console.error('Ошибка инициализации AimPay:', err);
+          try {
+            appState = createDefaultState();
+            renderApp();
+          } catch (_) {}
+        }
+
+        initTelegramWebAppSafe();
+
+        // Неблокирующая синхронизация с сервером по user.id при наличии API URL и initData
+        syncStateFromServerOnStart();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
