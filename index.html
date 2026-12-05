@@ -25,7 +25,6 @@
       --accent-glow: rgba(181, 101, 255, 0.36);
       --btn-ink: #FFFFFF;
     }
-
     [data-color="green"] {
       --accent: #00FF88;
       --accent-2: #00B862;
@@ -34,7 +33,6 @@
       --accent-glow: rgba(0, 255, 136, 0.34);
       --btn-ink: #04130C;
     }
-
     [data-color="orange"] {
       --accent: #FF6B00;
       --accent-2: #D9480F;
@@ -43,7 +41,6 @@
       --accent-glow: rgba(255, 107, 0, 0.34);
       --btn-ink: #160802;
     }
-
     [data-color="blue"] {
       --accent: #38BDF8;
       --accent-2: #0284C7;
@@ -52,7 +49,6 @@
       --accent-glow: rgba(56, 189, 248, 0.34);
       --btn-ink: #04111A;
     }
-
     [data-color="pink"] {
       --accent: #FF2E93;
       --accent-2: #BE185D;
@@ -61,7 +57,6 @@
       --accent-glow: rgba(255, 46, 147, 0.35);
       --btn-ink: #FFFFFF;
     }
-
     [data-color="gold"] {
       --accent: #FACC15;
       --accent-2: #CA8A04;
@@ -70,7 +65,6 @@
       --accent-glow: rgba(250, 204, 21, 0.34);
       --btn-ink: #171202;
     }
-
     /* =========================================================================
        2. Стили тем оформления (Глубокий неон + 3 стиля Pro)
        ========================================================================= */
@@ -87,7 +81,6 @@
       --card-blur: none;
       --shell-bg-image: none;
     }
-
     [data-style="glass"] {
       --bg-app: #0A0B14;
       --bg-surface: rgba(24, 22, 42, 0.76);
@@ -101,7 +94,6 @@
       --shell-bg-image: radial-gradient(circle at 15% 12%, var(--accent-soft), transparent 46%),
                         radial-gradient(circle at 85% 78%, var(--accent-soft), transparent 50%);
     }
-
     [data-style="oled"] {
       --bg-app: #000000;
       --bg-surface: #060608;
@@ -114,7 +106,6 @@
       --card-blur: none;
       --shell-bg-image: none;
     }
-
     [data-style="gradient"] {
       --bg-app: #090712;
       --bg-surface: linear-gradient(155deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015));
@@ -127,12 +118,10 @@
       --card-blur: blur(8px);
       --shell-bg-image: radial-gradient(ellipse at top, var(--accent-soft), transparent 62%);
     }
-
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
-
     html,
     body {
       margin: 0;
@@ -142,16 +131,13 @@
       color: var(--text-main);
       overflow-x: hidden;
     }
-
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
-
     #app-shell {
       background-color: var(--bg-app);
       background-image: var(--shell-bg-image);
     }
-
     .surface-card {
       background: var(--bg-surface);
       backdrop-filter: var(--card-blur);
@@ -160,7 +146,6 @@
       border-radius: 18px;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-
     .surface-card-neon {
       background: var(--bg-surface);
       backdrop-filter: var(--card-blur);
@@ -169,47 +154,38 @@
       border-radius: 18px;
       box-shadow: 0 0 26px -5px var(--accent-glow);
     }
-
     .btn-neon {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: var(--btn-ink);
       box-shadow: 0 0 20px -2px var(--accent-glow);
       transition: transform 0.12s ease, filter 0.15s ease, opacity 0.15s ease;
     }
-
     .btn-neon:hover:not(:disabled) {
       filter: brightness(1.07);
     }
-
     .btn-neon:active:not(:disabled) {
       transform: scale(0.985);
     }
-
     .btn-neon:disabled {
       opacity: 0.38;
       cursor: not-allowed;
       box-shadow: none;
     }
-
     .progress-neon-bar {
       background: linear-gradient(90deg, var(--accent-2), var(--accent));
       box-shadow: 0 0 12px var(--accent-glow);
       transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
-
     .scroll-thin::-webkit-scrollbar {
       width: 4px;
     }
-
     .scroll-thin::-webkit-scrollbar-track {
       background: transparent;
     }
-
     .scroll-thin::-webkit-scrollbar-thumb {
       background: var(--accent-border);
       border-radius: 999px;
     }
-
     @keyframes tabEnter {
       from {
         opacity: 0;
@@ -220,7 +196,6 @@
         transform: translateY(0);
       }
     }
-
     .tab-enter {
       animation: tabEnter 0.16s ease-out;
     }
@@ -266,7 +241,6 @@
           </p>
         </div>
       </div>
-
       <!-- Сводка баланса целей в шапке -->
       <div class="text-right shrink-0">
         <div class="text-[10px] uppercase tracking-wider" style="color: var(--text-muted);">В целях</div>
@@ -275,7 +249,6 @@
         </div>
       </div>
     </header>
-
     <!-- Всплывающее уведомление -->
     <div
       id="toast-host"
@@ -289,13 +262,11 @@
         <span id="toast-badge" class="shrink-0 font-extrabold" style="color: var(--accent);">✓</span>
       </div>
     </div>
-
     <!-- Прокручиваемая рабочая область -->
     <main
       id="main-viewport"
       class="flex-1 overflow-y-auto scroll-thin px-4 pt-3.5 pb-6 space-y-3.5"
     ></main>
-
     <!-- Нижний таббар (5 вкладок) -->
     <nav
       aria-label="Вкладки приложения"
@@ -312,7 +283,6 @@
         <span class="text-base leading-none">🏠</span>
         <span class="text-[10px] font-semibold tracking-tight">Главная</span>
       </button>
-
       <button
         type="button"
         data-action="switch-tab"
@@ -323,7 +293,6 @@
         <span class="text-base leading-none">🎯</span>
         <span class="text-[10px] font-semibold tracking-tight">Цели</span>
       </button>
-
       <button
         type="button"
         data-action="switch-tab"
@@ -334,7 +303,6 @@
         <span class="text-base leading-none">⚙️</span>
         <span class="text-[10px] font-semibold tracking-tight">Настройки</span>
       </button>
-
       <button
         type="button"
         data-action="switch-tab"
@@ -345,7 +313,6 @@
         <span class="text-base leading-none">📜</span>
         <span class="text-[10px] font-semibold tracking-tight">История</span>
       </button>
-
       <button
         type="button"
         data-action="switch-tab"
@@ -357,7 +324,6 @@
         <span class="text-[10px] font-semibold tracking-tight">Pro</span>
       </button>
     </nav>
-
     <!-- Модальное окно -->
     <div
       id="modal-overlay"
@@ -373,11 +339,9 @@
       ></div>
     </div>
   </div>
-
   <script>
     (function () {
       'use strict';
-
       /* =====================================================================
          1. Версионирование схемы, безопасное хранилище и синхронизация по user.id
          ===================================================================== */
@@ -391,7 +355,6 @@
       let remoteSyncTimer = null;
       let isApplyingRemoteState = false;
       let isPayingStars = false;
-
       function safeGet(key) {
         try {
           if (window.localStorage) {
@@ -405,7 +368,6 @@
         }
         return memoryFallbackStorage.has(key) ? memoryFallbackStorage.get(key) : null;
       }
-
       function safeSet(key, val) {
         memoryFallbackStorage.set(key, String(val));
         try {
@@ -421,7 +383,6 @@
         }
         return false;
       }
-
       function getSyncApiBaseUrl() {
         try {
           if (typeof window.AIMPAY_API_URL === 'string' && window.AIMPAY_API_URL.trim()) {
@@ -437,7 +398,6 @@
         } catch (_) {}
         return null;
       }
-
       function getTelegramInitData() {
         try {
           const tg = window.Telegram && window.Telegram.WebApp;
@@ -447,7 +407,6 @@
         } catch (_) {}
         return '';
       }
-
       function getTelegramUserId() {
         try {
           const tg = window.Telegram && window.Telegram.WebApp;
@@ -457,7 +416,6 @@
           return '';
         }
       }
-
       /* =====================================================================
          2. Справочники тем, цветов, режимов и тарифов
          ===================================================================== */
@@ -467,7 +425,6 @@
         { id: 'oled', title: 'Ультра-тёмный OLED', desc: 'Абсолютно чёрный фон #000', pro: true },
         { id: 'gradient', title: 'Неоновый градиент', desc: 'Мягкие переливы и контуры', pro: true }
       ];
-
       const NEON_COLORS = [
         { id: 'purple', title: 'Чёрно-фиолетовый', hex: '#B565FF', pro: false },
         { id: 'green', title: 'Чёрно-зелёный', hex: '#00FF88', pro: true },
@@ -476,7 +433,6 @@
         { id: 'pink', title: 'Малиново-розовый', hex: '#FF2E93', pro: true },
         { id: 'gold', title: 'Золотой неон', hex: '#FACC15', pro: true }
       ];
-
       const PRIORITIES = {
         high: {
           key: 'high',
@@ -500,7 +456,6 @@
           border: 'rgba(56, 189, 248, 0.35)'
         }
       };
-
       const FREE_MODES = [
         {
           id: 'base',
@@ -515,45 +470,41 @@
           priorities: { high: 65, medium: 25, low: 10 }
         }
       ];
-
- const TARIFFS = [
-  {
-    id: 'month1',
-    period: '1 месяц',
-    stars: 249,
-    discountBadge: null,
-    subtitle: 'Базовый доступ ко всем Pro-функциям'
-  },
-  {
-    id: 'month3',
-    period: '3 месяца',
-    stars: 699,
-    discountBadge: 'Скидка -7%',
-    subtitle: 'Оптимально на квартал'
-  },
-  {
-    id: 'month6',
-    period: '6 месяцев',
-    stars: 1299,
-    discountBadge: 'Скидка -14%',
-    subtitle: 'Полгода системного контроля'
-  },
-  {
-    id: 'year1',
-    period: '1 год',
-    stars: 2299,
-    discountBadge: 'Скидка -23%',
-    subtitle: 'Максимальная выгода на 12 месяцев'
-  }
-];
-
+      const TARIFFS = [
+        {
+          id: 'month1',
+          period: '1 месяц',
+          stars: 249,
+          discountBadge: null,
+          subtitle: 'Базовый доступ ко всем Pro-функциям'
+        },
+        {
+          id: 'month3',
+          period: '3 месяца',
+          stars: 699,
+          discountBadge: 'Скидка -7%',
+          subtitle: 'Оптимально на квартал'
+        },
+        {
+          id: 'month6',
+          period: '6 месяцев',
+          stars: 1299,
+          discountBadge: 'Скидка -14%',
+          subtitle: 'Полгода системного контроля'
+        },
+        {
+          id: 'year1',
+          period: '1 год',
+          stars: 2299,
+          discountBadge: 'Скидка -23%',
+          subtitle: 'Максимальная выгода на 12 месяцев'
+        }
+      ];
       const EMOJIS = ['🛡️', '✈️', '🚗', '🏠', '💻', '📈', '🎓', '💎', '🩺', '🎁'];
       const SOURCES = ['Зарплата', 'Фриланс', 'Перевод', 'Премия'];
       const PRESETS = [1000, 5000, 10000, 25000];
       const CURRENCIES = ['₽', '$', '€', '₸'];
-
       function createDefaultState() {
-        const now = Date.now();
         return {
           schemaVersion: STATE_SCHEMA_VERSION,
           updatedAt: 0,
@@ -563,7 +514,7 @@
           proTrialEndsAt: null,
           preTrialSnapshot: null,
           selectedTariffId: 'month3',
-          draftAmount: '5000',
+          draftAmount: '',
           draftSource: 'Зарплата',
           manualOverrides: {},
           goalsFilter: 'active',
@@ -583,84 +534,17 @@
               low: 20
             }
           },
-          goals: [
-            {
-              id: 'g-safety',
-              title: 'Подушка безопасности',
-              emoji: '🛡️',
-              priority: 'high',
-              current: 135000,
-              target: 300000,
-              archived: false
-            },
-            {
-              id: 'g-vacation',
-              title: 'Отпуск мечты',
-              emoji: '✈️',
-              priority: 'medium',
-              current: 136000,
-              target: 200000,
-              archived: false
-            },
-            {
-              id: 'g-car',
-              title: 'Новый автомобиль',
-              emoji: '🚗',
-              priority: 'low',
-              current: 110000,
-              target: 500000,
-              archived: false
-            }
-          ],
-          history: [
-            {
-              id: 'tx-101',
-              kind: 'distribution',
-              source: 'Зарплата',
-              amount: 100000,
-              timestamp: now - 1000 * 60 * 60 * 28,
-              items: [
-                { goalId: 'g-safety', goalTitle: 'Подушка безопасности', emoji: '🛡️', delta: 50000 },
-                { goalId: 'g-vacation', goalTitle: 'Отпуск мечты', emoji: '✈️', delta: 30000 },
-                { goalId: 'g-car', goalTitle: 'Новый автомобиль', emoji: '🚗', delta: 20000 }
-              ]
-            },
-            {
-              id: 'tx-102',
-              kind: 'distribution',
-              source: 'Фриланс',
-              amount: 30000,
-              timestamp: now - 1000 * 60 * 60 * 74,
-              items: [
-                { goalId: 'g-safety', goalTitle: 'Подушка безопасности', emoji: '🛡️', delta: 15000 },
-                { goalId: 'g-vacation', goalTitle: 'Отпуск мечты', emoji: '✈️', delta: 9000 },
-                { goalId: 'g-car', goalTitle: 'Новый автомобиль', emoji: '🚗', delta: 6000 }
-              ]
-            },
-            {
-              id: 'tx-103',
-              kind: 'withdraw',
-              source: 'Бронь авиабилетов • Отпуск мечты',
-              amount: 24000,
-              timestamp: now - 1000 * 60 * 60 * 115,
-              items: [
-                { goalId: 'g-vacation', goalTitle: 'Отпуск мечты', emoji: '✈️', delta: -24000 }
-              ]
-            }
-          ]
+          goals: [],
+          history: []
         };
       }
-
       function mergeState(rawParsed) {
         const base = createDefaultState();
         if (!rawParsed || typeof rawParsed !== 'object') return base;
-
         const validTabs = ['home', 'goals', 'settings', 'history', 'pro'];
         const activeTab = validTabs.includes(rawParsed.activeTab) ? rawParsed.activeTab : base.activeTab;
-
         const rawSettings = rawParsed.settings && typeof rawParsed.settings === 'object' ? rawParsed.settings : {};
         const rawPrio = rawSettings.priorities && typeof rawSettings.priorities === 'object' ? rawSettings.priorities : {};
-
         const styleTheme = STYLE_THEMES.some((s) => s.id === rawSettings.styleTheme)
           ? rawSettings.styleTheme
           : base.settings.styleTheme;
@@ -668,7 +552,6 @@
           ? rawSettings.colorTheme
           : base.settings.colorTheme;
         const currency = CURRENCIES.includes(rawSettings.currency) ? rawSettings.currency : base.settings.currency;
-
         const safeGoals = Array.isArray(rawParsed.goals)
           ? rawParsed.goals
               .filter((g) => g && typeof g === 'object')
@@ -681,8 +564,7 @@
                 target: Math.max(0, Number(g.target) || 0),
                 archived: Boolean(g.archived)
               }))
-          : base.goals;
-
+          : [];
         const safeHistory = Array.isArray(rawParsed.history)
           ? rawParsed.history
               .filter((tx) => tx && typeof tx === 'object')
@@ -703,8 +585,7 @@
                       }))
                   : []
               }))
-          : base.history;
-
+          : [];
         const safeOverrides = {};
         if (rawParsed.manualOverrides && typeof rawParsed.manualOverrides === 'object') {
           Object.keys(rawParsed.manualOverrides).forEach((k) => {
@@ -714,14 +595,12 @@
             }
           });
         }
-
         const trialEnds =
           rawParsed.proTrialEndsAt !== null &&
           rawParsed.proTrialEndsAt !== undefined &&
           Number.isFinite(Number(rawParsed.proTrialEndsAt))
             ? Number(rawParsed.proTrialEndsAt)
             : null;
-
         const snap =
           rawParsed.preTrialSnapshot && typeof rawParsed.preTrialSnapshot === 'object'
             ? {
@@ -739,9 +618,7 @@
                 }
               }
             : null;
-
         const updatedAt = Number.isFinite(Number(rawParsed.updatedAt)) ? Number(rawParsed.updatedAt) : 0;
-
         return {
           ...base,
           schemaVersion: STATE_SCHEMA_VERSION,
@@ -783,7 +660,6 @@
           history: safeHistory
         };
       }
-
       function loadState() {
         try {
           const raw = safeGet(STORAGE_KEY);
@@ -793,17 +669,14 @@
           return createDefaultState();
         }
       }
-
       let appState = loadState();
       let toastTimer = null;
       let trialTicker = null;
-
       function scheduleRemoteSync() {
         if (isApplyingRemoteState) return;
         const baseUrl = getSyncApiBaseUrl();
         const initData = getTelegramInitData();
         if (!baseUrl || !initData) return;
-
         if (remoteSyncTimer) clearTimeout(remoteSyncTimer);
         remoteSyncTimer = setTimeout(async () => {
           try {
@@ -824,12 +697,10 @@
           } catch (_) {}
         }, SYNC_DEBOUNCE_MS);
       }
-
       async function syncStateFromServerOnStart(forceApply = false) {
         const baseUrl = getSyncApiBaseUrl();
         const initData = getTelegramInitData();
         if (!baseUrl || !initData) return false;
-
         try {
           const res = await fetch(`${baseUrl}/api/state`, {
             method: 'GET',
@@ -838,16 +709,13 @@
             }
           });
           if (!res || !res.ok) return false;
-
           const data = await res.json();
           if (!data || !data.ok) return false;
-
           const remoteUpdatedAt = Math.max(
             Number(data.updatedAt) || 0,
             Number(data.state && data.state.updatedAt) || 0
           );
           const localUpdatedAt = Number(appState.updatedAt) || 0;
-
           if (data.hasRemoteState && data.state && typeof data.state === 'object' && (forceApply || remoteUpdatedAt > localUpdatedAt)) {
             isApplyingRemoteState = true;
             appState = mergeState({
@@ -866,7 +734,6 @@
             isApplyingRemoteState = false;
             return true;
           }
-
           if (typeof data.isPro === 'boolean' && data.isPro !== appState.isPro) {
             appState.isPro = data.isPro;
             if (typeof data.proPlanLabel === 'string') {
@@ -881,28 +748,23 @@
         }
         return false;
       }
-
       async function payWithTelegramStars(tariff) {
         if (isPayingStars) return;
         const baseUrl = getSyncApiBaseUrl();
         const initData = getTelegramInitData();
         const tg = window.Telegram && window.Telegram.WebApp;
-
         if (!baseUrl) {
           haptic('notification', 'warning');
           showToast('Не настроен адрес сервера бэкенда', '!');
           return;
         }
-
         if (!initData || !tg || typeof tg.openInvoice !== 'function') {
           haptic('notification', 'warning');
           showToast('Откройте мини-приложение внутри Telegram для оплаты звёздами', '★');
           return;
         }
-
         isPayingStars = true;
         showToast('Создаём счёт в Telegram Stars...', '★');
-
         try {
           const res = await fetch(`${baseUrl}/api/stars/create-invoice`, {
             method: 'POST',
@@ -914,17 +776,14 @@
               planId: tariff.id
             })
           });
-
           const data = await res.json().catch(() => ({}));
-          if (!res.ok || !data || !data || !data.invoiceLink) {
+          if (!res.ok || !data || !data.invoiceLink) {
             isPayingStars = false;
             haptic('notification', 'error');
-            showToast(data && data.error ? String(data.error) : 'Ошибка сервера(‘ + res.status + ‘)', '!');
+            showToast(data && data.error ? String(data.error) : 'Ошибка сервера (' + res.status + ')', '!');
             return;
           }
-
           closeModal();
-
           tg.openInvoice(data.invoiceLink, async (status) => {
             isPayingStars = false;
             if (status === 'paid') {
@@ -936,7 +795,6 @@
               haptic('notification', 'success');
               renderApp();
               showToast(`Подписка Pro оформлена на ${tariff.period}!`, '⭐');
-
               setTimeout(() => {
                 syncStateFromServerOnStart(true);
               }, 800);
@@ -951,13 +809,13 @@
               showToast('Окно оплаты закрыто', 'ℹ');
             }
           });
-        } catch (_) {
+        } catch (err) {
           isPayingStars = false;
           haptic('notification', 'error');
-          showToast('Ошибка связи с сервером оплаты', '!');
+          const msg = err && err.message ? String(err.message) : 'Ошибка сети при создании счёта';
+          showToast(msg, '!');
         }
       }
-
       function persistState(touchTimestamp = true) {
         if (touchTimestamp && !isApplyingRemoteState) {
           appState.updatedAt = Date.now();
@@ -967,7 +825,6 @@
         } catch (_) {}
         scheduleRemoteSync();
       }
-
       /* =====================================================================
          3. 1-дневный тест Pro с сохранением и восстановлением настроек
          ===================================================================== */
@@ -978,11 +835,9 @@
         }
         return false;
       }
-
       function isTrialCurrentlyActive() {
         return !appState.isPro && Boolean(appState.proTrialEndsAt && Date.now() < appState.proTrialEndsAt);
       }
-
       function formatCountdown(msRemaining) {
         const totalSec = Math.max(0, Math.floor(msRemaining / 1000));
         const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
@@ -990,12 +845,10 @@
         const s = String(totalSec % 60).padStart(2, '0');
         return `${h}:${m}:${s}`;
       }
-
       function rollbackExpiredTrial(silent = false) {
         const snap = appState.preTrialSnapshot;
         appState.proTrialEndsAt = null;
         appState.preTrialSnapshot = null;
-
         if (snap && typeof snap === 'object') {
           appState.settings.styleTheme = snap.styleTheme || 'neon';
           appState.settings.colorTheme = snap.colorTheme || 'purple';
@@ -1010,18 +863,14 @@
           appState.activeModeId = 'base';
           appState.settings.priorities = { high: 50, medium: 30, low: 20 };
         }
-
         const styleDef = STYLE_THEMES.find((s) => s.id === appState.settings.styleTheme);
         if (!styleDef || styleDef.pro) appState.settings.styleTheme = 'neon';
-
         const colorDef = NEON_COLORS.find((c) => c.id === appState.settings.colorTheme);
         if (!colorDef || colorDef.pro) appState.settings.colorTheme = 'purple';
-
         if (appState.activeModeId !== 'base' && appState.activeModeId !== 'savings') {
           appState.activeModeId = 'base';
           appState.settings.priorities = { high: 50, medium: 30, low: 20 };
         }
-
         let activeSeen = 0;
         appState.goals.forEach((g) => {
           if (!g.archived) {
@@ -1031,16 +880,13 @@
             }
           }
         });
-
         appState.manualOverrides = {};
         persistState(true);
-
         if (!silent) {
           renderApp();
           showToast('Тест Pro (1 день) завершён — настройки возвращены к исходным', '↺');
         }
       }
-
       function checkTrialExpiration(silent = false) {
         if (!appState.isPro && appState.proTrialEndsAt && Date.now() >= appState.proTrialEndsAt) {
           rollbackExpiredTrial(silent);
@@ -1048,10 +894,8 @@
         }
         return false;
       }
-
       function startOneDayProTrial() {
         if (hasActivePro()) return;
-
         appState.preTrialSnapshot = {
           styleTheme: appState.settings.styleTheme,
           colorTheme: appState.settings.colorTheme,
@@ -1064,7 +908,6 @@
         renderApp();
         showToast('Тестовый доступ Pro активирован на 1 день (24 часа)!', '⭐');
       }
-
       function startTrialCountdownTicker() {
         if (trialTicker) clearInterval(trialTicker);
         trialTicker = setInterval(() => {
@@ -1079,7 +922,6 @@
           } catch (_) {}
         }, 1000);
       }
-
       /* =====================================================================
          4. Форматирование, уведомления, темы и виброотклик
          ===================================================================== */
@@ -1090,14 +932,12 @@
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;');
       }
-
       function formatMoney(amount, withCurrency = true) {
         const clean = Math.round(Number(amount) || 0);
         const sign = clean < 0 ? '−' : '';
         const abs = Math.abs(clean).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
         return withCurrency ? `${sign}${abs} ${appState.settings.currency}` : `${sign}${abs}`;
       }
-
       function formatFullDateTime(ts) {
         try {
           return new Date(ts).toLocaleString('ru-RU', {
@@ -1111,25 +951,21 @@
           return '';
         }
       }
-
       function showToast(text, badge = '✓') {
         const host = document.getElementById('toast-host');
         const textEl = document.getElementById('toast-text');
         const badgeEl = document.getElementById('toast-badge');
         if (!host || !textEl || !badgeEl) return;
-
         textEl.textContent = text;
         badgeEl.textContent = badge;
         host.classList.remove('opacity-0', '-translate-y-2');
         host.classList.add('opacity-100', 'translate-y-0');
-
         if (toastTimer) clearTimeout(toastTimer);
         toastTimer = setTimeout(() => {
           host.classList.remove('opacity-100', 'translate-y-0');
           host.classList.add('opacity-0', '-translate-y-2');
         }, 2600);
       }
-
       function haptic(kind = 'impact', style = 'light') {
         if (!appState.settings.haptic) return;
         try {
@@ -1144,21 +980,18 @@
           }
         } catch (_) {}
       }
-
       function applyVisualThemes() {
         const colorValid = NEON_COLORS.some((c) => c.id === appState.settings.colorTheme);
         const styleValid = STYLE_THEMES.some((s) => s.id === appState.settings.styleTheme);
         document.documentElement.setAttribute('data-color', colorValid ? appState.settings.colorTheme : 'purple');
         document.documentElement.setAttribute('data-style', styleValid ? appState.settings.styleTheme : 'neon');
       }
-
       /* =====================================================================
          5. Калькулятор распределения
          ===================================================================== */
       function getActiveGoals() {
         return appState.goals.filter((g) => !g.archived);
       }
-
       function getDistributablePool(rawAmount) {
         const totalInput = Math.max(0, Math.floor(Number(rawAmount) || 0));
         if (hasActivePro() && appState.settings.fixedReserveEnabled) {
@@ -1167,21 +1000,17 @@
         }
         return totalInput;
       }
-
       function computeDistribution(rawAmount) {
         const totalInput = getDistributablePool(rawAmount);
         const activeGoals = getActiveGoals();
         if (activeGoals.length === 0) return [];
-
         const prioWeights = appState.settings.priorities;
         const tiers = ['high', 'medium', 'low'];
         const buckets = { high: [], medium: [], low: [] };
-
         activeGoals.forEach((g) => {
           const k = buckets[g.priority] ? g.priority : 'low';
           buckets[k].push(g);
         });
-
         let activeTierSum = 0;
         const effectiveTierWeight = {};
         tiers.forEach((tier) => {
@@ -1189,7 +1018,6 @@
           effectiveTierWeight[tier] = w;
           activeTierSum += w;
         });
-
         const draftItems = activeGoals.map((g) => {
           const tierPct =
             activeTierSum > 0
@@ -1210,7 +1038,6 @@
             manual: false
           };
         });
-
         let diff = totalInput - draftItems.reduce((sum, item) => sum + item.amount, 0);
         if (diff > 0 && draftItems.length > 0) {
           const ranked = draftItems
@@ -1220,11 +1047,9 @@
             draftItems[ranked[i % ranked.length].idx].amount += 1;
           }
         }
-
         if (appState.settings.smartSpillover && totalInput > 0) {
           let spilloverPool = 0;
           const goalMap = new Map(activeGoals.map((g) => [g.id, g]));
-
           draftItems.forEach((item) => {
             const g = goalMap.get(item.goalId);
             if (!g || !(Number(g.target) > 0)) return;
@@ -1235,7 +1060,6 @@
               item.overflowed = true;
             }
           });
-
           if (spilloverPool > 0) {
             const tierRank = { high: 0, medium: 1, low: 2 };
             const recipients = draftItems
@@ -1246,7 +1070,6 @@
                 return item.amount < Math.max(0, Number(g.target) - (Number(g.current) || 0));
               })
               .sort((a, b) => (tierRank[a.priority] ?? 2) - (tierRank[b.priority] ?? 2));
-
             if (recipients.length > 0) {
               let idx = 0;
               let guard = 0;
@@ -1265,7 +1088,6 @@
             }
           }
         }
-
         const overrides = appState.manualOverrides || {};
         draftItems.forEach((item) => {
           if (Object.prototype.hasOwnProperty.call(overrides, item.goalId)) {
@@ -1273,10 +1095,8 @@
             item.manual = true;
           }
         });
-
         return draftItems.map(({ exact, ...clean }) => clean);
       }
-
       /* =====================================================================
          6. Операции с целями, историей и PDF-отчётом
          ===================================================================== */
@@ -1287,14 +1107,12 @@
           showToast('Введите сумму поступления больше 0', '!');
           return;
         }
-
         const activeGoals = getActiveGoals();
         if (activeGoals.length === 0) {
           haptic('notification', 'warning');
           showToast('Сначала создайте хотя бы одну активную цель', '!');
           return;
         }
-
         const items = computeDistribution(inputAmount);
         const distributedTotal = items.reduce((acc, it) => acc + it.amount, 0);
         if (distributedTotal <= 0) {
@@ -1302,10 +1120,8 @@
           showToast('Сумма распределения равна 0', '!');
           return;
         }
-
         const goalMap = new Map(appState.goals.map((g) => [g.id, g]));
         const recorded = [];
-
         items.forEach((it) => {
           const g = goalMap.get(it.goalId);
           if (g && it.amount > 0) {
@@ -1318,7 +1134,6 @@
             });
           }
         });
-
         appState.history.unshift({
           id: 'tx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
           kind: 'distribution',
@@ -1327,7 +1142,6 @@
           timestamp: Date.now(),
           items: recorded
         });
-
         appState.draftAmount = '';
         appState.manualOverrides = {};
         persistState(true);
@@ -1335,7 +1149,6 @@
         renderApp();
         showToast(`Распределено ${formatMoney(distributedTotal)}`, '⚡');
       }
-
       function executeGoalAdjust(goalId, direction, rawAmount, note) {
         const goal = appState.goals.find((g) => g.id === goalId);
         const absAmount = Math.max(0, Math.floor(Number(rawAmount) || 0));
@@ -1345,17 +1158,14 @@
           showToast('Введите сумму больше 0', '!');
           return;
         }
-
         const isWithdraw = direction === 'withdraw';
         if (isWithdraw && (Number(goal.current) || 0) < absAmount) {
           haptic('notification', 'warning');
           showToast(`В цели «${goal.title}» доступно ${formatMoney(goal.current)}`, '!');
           return;
         }
-
         const signedDelta = isWithdraw ? -absAmount : absAmount;
         goal.current = Math.max(0, (Number(goal.current) || 0) + signedDelta);
-
         appState.history.unshift({
           id: 'tx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
           kind: isWithdraw ? 'withdraw' : 'adjustment',
@@ -1373,7 +1183,6 @@
             }
           ]
         });
-
         persistState(true);
         closeModal();
         haptic('notification', 'success');
@@ -1385,12 +1194,10 @@
           '✓'
         );
       }
-
       function deleteHistoryEntry(txId) {
         const idx = appState.history.findIndex((tx) => tx.id === txId);
         if (idx === -1) return;
         const tx = appState.history[idx];
-
         const goalMap = new Map(appState.goals.map((g) => [g.id, g]));
         if (Array.isArray(tx.items)) {
           tx.items.forEach((it) => {
@@ -1400,7 +1207,6 @@
             }
           });
         }
-
         appState.history.splice(idx, 1);
         persistState(true);
         haptic('notification', 'success');
@@ -1412,7 +1218,6 @@
           '🗑️'
         );
       }
-
       function deleteGoalById(goalId) {
         const idx = appState.goals.findIndex((g) => g.id === goalId);
         if (idx === -1) return;
@@ -1427,7 +1232,6 @@
         renderApp();
         showToast(`Цель «${removed.title}» удалена`, '🗑️');
       }
-
       function saveGoalForm(data, editingId) {
         const title = (data.title || '').trim();
         if (!title) {
@@ -1435,7 +1239,6 @@
           showToast('Введите название цели', '!');
           return;
         }
-
         if (!editingId && !hasActivePro() && getActiveGoals().length >= FREE_ACTIVE_GOALS_LIMIT) {
           closeModal();
           appState.activeTab = 'pro';
@@ -1444,13 +1247,11 @@
           showToast(`Лимит Free: до ${FREE_ACTIVE_GOALS_LIMIT} активных целей. Подключите Pro!`, '★');
           return;
         }
-
         const current = Math.max(0, Math.floor(Number(data.current) || 0));
         const noLimit = Boolean(data.noLimit);
         const target = noLimit ? 0 : Math.max(1, Math.floor(Number(data.target) || 100000));
         const priority = PRIORITIES[data.priority] ? data.priority : 'medium';
         const emoji = data.emoji || '🎯';
-
         if (editingId) {
           const existing = appState.goals.find((g) => g.id === editingId);
           if (existing) {
@@ -1473,22 +1274,18 @@
           });
           showToast(`Цель «${title}» создана`, '✓');
         }
-
         persistState(true);
         closeModal();
         haptic('notification', 'success');
         renderApp();
       }
-
       function toggleGoalArchive(goalId) {
         const goal = appState.goals.find((g) => g.id === goalId);
         if (!goal) return;
-
         if (goal.archived && !hasActivePro() && getActiveGoals().length >= FREE_ACTIVE_GOALS_LIMIT) {
           showToast(`В бесплатной версии доступно до ${FREE_ACTIVE_GOALS_LIMIT} активных целей`, '★');
           return;
         }
-
         goal.archived = !goal.archived;
         appState.manualOverrides = {};
         persistState(true);
@@ -1496,7 +1293,6 @@
         renderApp();
         showToast(goal.archived ? `«${goal.title}» перенесена в архив` : `«${goal.title}» восстановлена`, '✓');
       }
-
       function exportMonthlyPdfReport() {
         if (!hasActivePro()) {
           appState.activeTab = 'pro';
@@ -1505,22 +1301,18 @@
           showToast('Выгрузка отчётов в PDF доступна в Pro', '★');
           return;
         }
-
         const now = new Date();
         const monthLabel = now.toLocaleString('ru-RU', { month: 'long', year: 'numeric' });
         const monthTx = appState.history.filter((tx) => {
           const d = new Date(tx.timestamp);
           return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
         });
-
         const incomeTotal = monthTx
           .filter((tx) => tx.kind === 'distribution' || tx.kind === 'adjustment')
           .reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
-
         const expenseTotal = monthTx
           .filter((tx) => tx.kind === 'withdraw')
           .reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
-
         const reportHtml = `<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -1589,7 +1381,6 @@
   </table>
 </body>
 </html>`;
-
         try {
           const win = window.open('', '_blank');
           if (win) {
@@ -1605,7 +1396,6 @@
             return;
           }
         } catch (_) {}
-
         try {
           const blob = new Blob([reportHtml], { type: 'text/html;charset=utf-8' });
           const url = URL.createObjectURL(blob);
@@ -1621,7 +1411,6 @@
           showToast('Не удалось открыть окно печати в текущем окружении', '!');
         }
       }
-
       /* =====================================================================
          7. Модальные окна
          ===================================================================== */
@@ -1632,24 +1421,20 @@
         dialog.innerHTML = html;
         overlay.classList.remove('hidden');
       }
-
       function closeModal() {
         const overlay = document.getElementById('modal-overlay');
         if (overlay) overlay.classList.add('hidden');
       }
-
       function openGoalEditorModal(goal = null) {
         const isEdit = Boolean(goal);
         const emoji = goal ? goal.emoji : '🎯';
         const prio = goal ? goal.priority : 'medium';
         const noLimit = goal ? !(Number(goal.target) > 0) : false;
-
         openModal(`
           <div class="flex items-center justify-between">
             <h2 class="text-base font-extrabold">${isEdit ? 'Редактировать цель' : 'Новая цель'}</h2>
             <button type="button" data-action="close-modal" class="w-8 h-8 rounded-xl text-xs font-bold flex items-center justify-center border" style="background-color: var(--bg-input); color: var(--text-sub); border-color: var(--border-hairline);">✕</button>
           </div>
-
           <form id="goal-editor-form" data-editing-id="${isEdit ? escapeHtml(goal.id) : ''}" class="space-y-3">
             <div>
               <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-sub);">Иконка</label>
@@ -1663,7 +1448,6 @@
               </div>
               <input type="hidden" id="goal-form-emoji" value="${escapeHtml(emoji)}" />
             </div>
-
             <div>
               <label for="goal-form-title" class="block text-xs font-semibold mb-1" style="color: var(--text-sub);">Название цели</label>
               <input
@@ -1675,7 +1459,6 @@
                 style="background-color: var(--bg-input); color: var(--text-main); border-color: var(--border-hairline);"
               />
             </div>
-
             <div>
               <label class="block text-xs font-semibold mb-1" style="color: var(--text-sub);">Приоритет</label>
               <div class="grid grid-cols-3 gap-1.5" id="modal-prio-grid">
@@ -1693,7 +1476,6 @@
               </div>
               <input type="hidden" id="goal-form-priority" value="${escapeHtml(prio)}" />
             </div>
-
             <div class="grid grid-cols-2 gap-2.5">
               <div>
                 <label for="goal-form-current" class="block text-xs font-semibold mb-1" style="color: var(--text-sub);">Уже накоплено (${escapeHtml(appState.settings.currency)})</label>
@@ -1722,16 +1504,13 @@
                 />
               </div>
             </div>
-
             <label class="flex items-center justify-between px-3 py-2.5 rounded-xl border cursor-pointer" style="background-color: var(--bg-input); border-color: var(--border-hairline);">
               <span class="text-xs font-semibold">Без верхней границы (бесконечная копилка)</span>
               <input type="checkbox" id="goal-form-nolimit" ${noLimit ? 'checked' : ''} class="w-4 h-4" style="accent-color: var(--accent);" />
             </label>
-
             <button type="submit" class="w-full py-3 rounded-2xl text-sm font-extrabold btn-neon">
               ${isEdit ? 'Сохранить изменения' : 'Создать цель'}
             </button>
-
             ${
               isEdit
                 ? `<button
@@ -1748,12 +1527,10 @@
           </form>
         `);
       }
-
       function openGoalAdjustModal(goalId, direction = 'deposit') {
         const goal = appState.goals.find((g) => g.id === goalId);
         if (!goal) return;
         const isWithdraw = direction === 'withdraw';
-
         openModal(`
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2 min-w-0">
@@ -1762,12 +1539,10 @@
             </div>
             <button type="button" data-action="close-modal" class="w-8 h-8 rounded-xl text-xs font-bold flex items-center justify-center border" style="background-color: var(--bg-input); color: var(--text-sub); border-color: var(--border-hairline);">✕</button>
           </div>
-
           <div class="px-3.5 py-2.5 rounded-2xl border flex items-center justify-between text-xs" style="background-color: var(--bg-input); border-color: var(--border-hairline);">
             <span style="color: var(--text-sub);">Доступно в цели:</span>
             <span class="font-extrabold tabular-nums">${formatMoney(goal.current)}</span>
           </div>
-
           <form id="goal-adjust-form" data-goal-id="${escapeHtml(goal.id)}" data-direction="${isWithdraw ? 'withdraw' : 'deposit'}" class="space-y-3">
             <div class="grid grid-cols-2 gap-2">
               <button type="button" data-role="set-adjust-dir" data-dir="deposit" class="py-2 rounded-xl text-xs font-bold border transition" style="background-color: ${
@@ -1781,7 +1556,6 @@
           isWithdraw ? 'rgba(244, 63, 94, 0.4)' : 'var(--border-hairline)'
         };">− Списать (трата)</button>
             </div>
-
             <div>
               <label for="adjust-form-amount" class="block text-xs font-semibold mb-1" style="color: var(--text-sub);">Любая сумма (${escapeHtml(appState.settings.currency)})</label>
               <input
@@ -1805,7 +1579,6 @@
                   .join('')}
               </div>
             </div>
-
             <div>
               <label for="adjust-form-note" class="block text-xs font-semibold mb-1" style="color: var(--text-sub);">Комментарий</label>
               <input
@@ -1816,21 +1589,18 @@
                 style="background-color: var(--bg-input); color: var(--text-main); border-color: var(--border-hairline);"
               />
             </div>
-
             <button type="submit" class="w-full py-3 rounded-2xl text-sm font-extrabold btn-neon">
               ${isWithdraw ? 'Подтвердить списание' : 'Подтвердить пополнение'}
             </button>
           </form>
         `);
       }
-
       function openStarsCheckoutModal(tariff) {
         openModal(`
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md" style="background-color: var(--accent-soft); color: var(--accent);">Telegram Stars</span>
             <button type="button" data-action="close-modal" class="w-8 h-8 rounded-xl text-xs font-bold flex items-center justify-center border" style="background-color: var(--bg-input); color: var(--text-sub); border-color: var(--border-hairline);">✕</button>
           </div>
-
           <div class="text-center py-2 space-y-1">
             <div class="text-3xl">⭐</div>
             <h2 class="text-base font-extrabold">AimPay Pro — ${escapeHtml(tariff.period)}</h2>
@@ -1844,7 +1614,6 @@
                 : ''
             }
           </div>
-
           <button
             type="button"
             data-action="confirm-stars-payment"
@@ -1855,7 +1624,6 @@
           </button>
         `);
       }
-
       /* =====================================================================
          8. Рендер пяти вкладок
          ===================================================================== */
@@ -1867,15 +1635,12 @@
         const previewTotal = previewRows.reduce((sum, r) => sum + r.amount, 0);
         const deltaVsInput = previewTotal - poolInput;
         const hasOverrides = Object.keys(appState.manualOverrides || {}).length > 0;
-
         const clearBtn = document.getElementById('home-clear-btn');
         if (clearBtn) {
           clearBtn.classList.toggle('hidden', numericInput <= 0 && !hasOverrides);
         }
-
         const previewHost = document.getElementById('home-preview-host');
         if (!previewHost) return;
-
         previewHost.innerHTML = `
           <div class="flex items-center justify-between gap-2">
             <h2 class="text-sm font-bold">Предпросмотр распределения</h2>
@@ -1885,7 +1650,6 @@
                 : `<span class="text-[11px]" style="color: var(--text-muted);">Суммы можно подправить</span>`
             }
           </div>
-
           ${
             reserveUsed > 0 && numericInput > 0
               ? `<div class="px-3 py-2 rounded-xl text-xs flex items-center justify-between tabular-nums border" style="background-color: var(--accent-soft); color: var(--accent); border-color: var(--accent-border);">
@@ -1894,7 +1658,6 @@
                 </div>`
               : ''
           }
-
           ${
             poolInput > 0 && deltaVsInput !== 0
               ? `<div class="px-3 py-2 rounded-xl text-xs flex items-center justify-between tabular-nums border" style="background-color: rgba(250, 204, 21, 0.12); color: #FACC15; border-color: rgba(250, 204, 21, 0.35);">
@@ -1903,7 +1666,6 @@
                 </div>`
               : ''
           }
-
           ${
             previewRows.length === 0
               ? `<div class="py-5 text-center text-xs" style="color: var(--text-muted);">Нет активных целей. Создайте цель во вкладке «Цели».</div>`
@@ -1913,7 +1675,6 @@
                       const pm = PRIORITIES[row.priority] || PRIORITIES.low;
                       const barWidth =
                         previewTotal > 0 ? Math.min(100, Math.round((row.amount / previewTotal) * 100)) : 0;
-
                       return `
                         <div class="p-3 rounded-2xl border space-y-2" style="background-color: var(--bg-input); border-color: ${
                           row.manual ? 'var(--accent-border)' : 'var(--border-hairline)'
@@ -1939,7 +1700,6 @@
                                 </div>
                               </div>
                             </div>
-
                             <div class="flex items-center gap-1 shrink-0">
                               <span class="text-xs font-bold" style="color: var(--text-muted);">+</span>
                               <input
@@ -1955,7 +1715,6 @@
                               <span class="text-xs font-bold" style="color: var(--text-sub);">${escapeHtml(appState.settings.currency)}</span>
                             </div>
                           </div>
-
                           <div class="w-full h-1.5 rounded-full overflow-hidden" style="background-color: rgba(255,255,255,0.06);">
                             <div class="h-full progress-neon-bar rounded-full" style="width: ${barWidth}%;"></div>
                           </div>
@@ -1965,7 +1724,6 @@
                     .join('')}
                 </div>`
           }
-
           <button
             type="button"
             data-action="execute-distribution"
@@ -1976,12 +1734,10 @@
           </button>
         `;
       }
-
       function renderHomeTab(container) {
         const p = appState.settings.priorities;
         const numericInput = Math.max(0, Math.floor(Number(appState.draftAmount) || 0));
         const hasOverrides = Object.keys(appState.manualOverrides || {}).length > 0;
-
         container.innerHTML = `
           <section class="surface-card-neon p-4 space-y-3">
             <div class="flex items-center justify-between gap-2">
@@ -1992,7 +1748,6 @@
                 ${p.high}% / ${p.medium}% / ${p.low}%
               </span>
             </div>
-
             <div class="flex items-baseline justify-between gap-2 px-3.5 py-2.5 rounded-2xl border" style="background-color: var(--bg-input); border-color: var(--accent-border);">
               <input
                 type="text"
@@ -2008,7 +1763,6 @@
               />
               <span class="text-xl font-bold shrink-0" style="color: var(--accent);">${escapeHtml(appState.settings.currency)}</span>
             </div>
-
             <div class="grid grid-cols-4 gap-1.5">
               ${PRESETS.map(
                 (preset) => `<button type="button" data-action="add-amount-preset" data-preset="${preset}" class="py-2 px-1 rounded-xl text-xs font-bold tabular-nums border transition" style="background-color: var(--bg-surface-2); color: var(--text-main); border-color: var(--border-hairline);">+${formatMoney(
@@ -2017,7 +1771,6 @@
                 )}</button>`
               ).join('')}
             </div>
-
             <div class="flex flex-wrap gap-1.5">
               ${SOURCES.map((src) => {
                 const active = (appState.draftSource || '').trim() === src;
@@ -2028,7 +1781,6 @@
                 };">${src}</button>`;
               }).join('')}
             </div>
-
             <div class="flex items-center gap-2 w-full">
               <input
                 type="text"
@@ -2049,13 +1801,10 @@
               </button>
             </div>
           </section>
-
           <section id="home-preview-host" class="surface-card p-4 space-y-3"></section>
         `;
-
         updateHomePreviewDom();
       }
-
       function renderGoalsTab(container) {
         const showArchived = appState.goalsFilter === 'archived';
         const displayedGoals = appState.goals.filter((g) => Boolean(g.archived) === showArchived);
@@ -2063,7 +1812,6 @@
         const totalActiveSaved = activeGoals.reduce((sum, g) => sum + (Number(g.current) || 0), 0);
         const isPro = hasActivePro();
         const freeLimitReached = !isPro && activeGoals.length >= FREE_ACTIVE_GOALS_LIMIT;
-
         container.innerHTML = `
           <section class="surface-card p-4 flex items-center justify-between gap-3">
             <div class="min-w-0">
@@ -2085,7 +1833,6 @@
               + Новая цель
             </button>
           </section>
-
           ${
             freeLimitReached && !showArchived
               ? `<div class="p-3 rounded-2xl border text-xs flex items-center justify-between gap-2" style="background-color: var(--accent-soft); border-color: var(--accent-border);">
@@ -2094,7 +1841,6 @@
                 </div>`
               : ''
           }
-
           <div class="grid grid-cols-2 gap-1.5">
             <button
               type="button"
@@ -2119,7 +1865,6 @@
               Архив (${appState.goals.filter((g) => g.archived).length})
             </button>
           </div>
-
           <section class="space-y-2.5">
             ${
               displayedGoals.length === 0
@@ -2133,7 +1878,6 @@
                       const pct = hasTarget
                         ? Math.min(100, Math.round(((Number(g.current) || 0) / Number(g.target)) * 100))
                         : 100;
-
                       return `
                         <article class="surface-card p-4 space-y-3">
                           <div class="flex items-start justify-between gap-2">
@@ -2151,7 +1895,6 @@
                                 </div>
                               </div>
                             </div>
-
                             <div class="flex items-center gap-1 shrink-0">
                               <button
                                 type="button"
@@ -2185,14 +1928,12 @@
                               </button>
                             </div>
                           </div>
-
                           <div class="flex items-baseline justify-between text-xs tabular-nums">
                             <span class="text-sm font-extrabold">${formatMoney(g.current)}</span>
                             <span style="color: var(--text-sub);">
                               ${hasTarget ? `из ${formatMoney(g.target)}` : 'Копилка без лимита'}
                             </span>
                           </div>
-
                           ${
                             hasTarget
                               ? `<div class="w-full h-2 rounded-full overflow-hidden" style="background-color: var(--bg-input);">
@@ -2200,7 +1941,6 @@
                                 </div>`
                               : ''
                           }
-
                           ${
                             !g.archived
                               ? `<div class="grid grid-cols-2 gap-2 pt-0.5">
@@ -2235,13 +1975,11 @@
           </section>
         `;
       }
-
       function renderSettingsTab(container) {
         const isPro = hasActivePro();
         const pr = appState.settings.priorities;
         const sumPct = (Number(pr.high) || 0) + (Number(pr.medium) || 0) + (Number(pr.low) || 0);
         const isExact100 = sumPct === 100;
-
         container.innerHTML = `
           <section class="surface-card p-4 space-y-3">
             <div class="flex items-start justify-between gap-2">
@@ -2261,7 +1999,6 @@
                   : ''
               }
             </div>
-
             <div class="grid grid-cols-2 gap-2">
               ${FREE_MODES.map((mode) => {
                 const selected = appState.activeModeId === mode.id;
@@ -2289,7 +2026,6 @@
                 `;
               }).join('')}
             </div>
-
             <div class="space-y-2 pt-1">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-bold" style="color: var(--text-sub);">Ручная настройка процентов</span>
@@ -2299,7 +2035,6 @@
                     : `<span class="text-[11px] font-bold tabular-nums" style="color: ${isExact100 ? 'var(--accent)' : '#FB7185'};">Сумма: ${sumPct}%</span>`
                 }
               </div>
-
               ${[
                 { key: 'high', label: 'Высокий приоритет' },
                 { key: 'medium', label: 'Средний приоритет' },
@@ -2334,7 +2069,6 @@
                 })
                 .join('')}
             </div>
-
             <div class="p-3 rounded-2xl border space-y-2.5" style="background-color: var(--bg-input); border-color: var(--border-hairline);">
               <label class="flex items-center justify-between gap-3 cursor-pointer">
                 <div>
@@ -2353,7 +2087,6 @@
                   style="accent-color: var(--accent);"
                 />
               </label>
-
               ${
                 appState.settings.fixedReserveEnabled
                   ? `<div class="flex items-center gap-2 pt-1">
@@ -2380,7 +2113,6 @@
                   : ''
               }
             </div>
-
             <label class="flex items-center justify-between gap-3 p-3 rounded-2xl border cursor-pointer" style="background-color: var(--bg-input); border-color: var(--border-hairline);">
               <div>
                 <div class="text-xs font-bold">Умный перелив остатка</div>
@@ -2395,7 +2127,6 @@
                 style="accent-color: var(--accent);"
               />
             </label>
-
             <label class="flex items-center justify-between gap-3 p-3 rounded-2xl border cursor-pointer" style="background-color: var(--bg-input); border-color: var(--border-hairline);">
               <div>
                 <div class="text-xs font-bold">Виброотклик (haptic)</div>
@@ -2411,13 +2142,11 @@
               />
             </label>
           </section>
-
           <section class="surface-card p-4 space-y-3">
             <div>
               <h2 class="text-sm font-bold">Стиль оформления</h2>
               <p class="text-[11px]" style="color: var(--text-sub);">Комбинируйте стили и неоновые цвета</p>
             </div>
-
             <div class="grid grid-cols-2 gap-2">
               ${STYLE_THEMES.map((st) => {
                 const active = appState.settings.styleTheme === st.id;
@@ -2449,7 +2178,6 @@
                 `;
               }).join('')}
             </div>
-
             <div class="pt-1 space-y-2">
               <div class="text-xs font-bold" style="color: var(--text-sub);">Неоновый акцент</div>
               <div class="grid grid-cols-2 gap-2">
@@ -2488,7 +2216,6 @@
               </div>
             </div>
           </section>
-
           <section class="surface-card p-4 space-y-2.5">
             <h2 class="text-sm font-bold">Валюта отображения</h2>
             <div class="grid grid-cols-4 gap-1.5">
@@ -2504,7 +2231,6 @@
           </section>
         `;
       }
-
       function buildHistoryChartsHtml(isPro) {
         if (!isPro) {
           return `
@@ -2529,24 +2255,19 @@
             </section>
           `;
         }
-
         const incomeTotal = appState.history
           .filter((tx) => tx.kind === 'distribution' || tx.kind === 'adjustment')
           .reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
-
         const expenseTotal = appState.history
           .filter((tx) => tx.kind === 'withdraw')
           .reduce((s, tx) => s + (Number(tx.amount) || 0), 0);
-
         const flowSum = incomeTotal + expenseTotal;
         const incomePct = flowSum > 0 ? Math.round((incomeTotal / flowSum) * 100) : 100;
         const expensePct = flowSum > 0 ? Math.max(0, 100 - incomePct) : 0;
-
         const radius = 36;
         const circumference = 2 * Math.PI * radius;
         const incomeArc = (incomePct / 100) * circumference;
         const expenseArc = (expensePct / 100) * circumference;
-
         const byGoalMap = new Map();
         appState.history.forEach((tx) => {
           if (tx.kind === 'withdraw' || !Array.isArray(tx.items)) return;
@@ -2558,10 +2279,8 @@
             byGoalMap.set(it.goalId, prev);
           });
         });
-
         const goalBars = Array.from(byGoalMap.values()).sort((a, b) => b.total - a.total);
         const maxGoalVal = goalBars.length > 0 ? goalBars[0].total : 1;
-
         return `
           <section class="surface-card-neon p-4 space-y-3.5">
             <div class="flex items-center justify-between gap-2">
@@ -2575,7 +2294,6 @@
                 📄 Отчёт за месяц (PDF)
               </button>
             </div>
-
             <div class="p-3 rounded-2xl border flex items-center gap-4" style="background-color: var(--bg-input); border-color: var(--border-hairline);">
               <div class="relative w-24 h-24 shrink-0 flex items-center justify-center">
                 <svg viewBox="0 0 96 96" class="w-24 h-24 -rotate-90 overflow-visible">
@@ -2621,7 +2339,6 @@
                   <span class="text-[9px]" style="color: var(--text-muted);">доходы</span>
                 </div>
               </div>
-
               <div class="flex-1 space-y-2 min-w-0">
                 <div>
                   <div class="flex items-center justify-between text-[11px]">
@@ -2633,7 +2350,6 @@
                   </div>
                   <div class="text-sm font-extrabold tabular-nums mt-0.5" style="color: var(--accent);">+${formatMoney(incomeTotal)}</div>
                 </div>
-
                 <div class="pt-1.5 border-t" style="border-color: var(--border-hairline);">
                   <div class="flex items-center justify-between text-[11px]">
                     <span class="flex items-center gap-1.5" style="color: var(--text-sub);">
@@ -2646,7 +2362,6 @@
                 </div>
               </div>
             </div>
-
             ${
               goalBars.length > 0
                 ? `<div class="p-3 rounded-2xl border space-y-2" style="background-color: var(--bg-input); border-color: var(--border-hairline);">
@@ -2673,7 +2388,6 @@
           </section>
         `;
       }
-
       function renderHistoryTab(container) {
         const isPro = hasActivePro();
         const filter = appState.historyFilter || 'all';
@@ -2681,17 +2395,14 @@
           if (filter === 'all') return true;
           return entry.kind === filter;
         });
-
         const filterDefs = [
           { id: 'all', label: 'Все' },
           { id: 'distribution', label: 'Поступления' },
           { id: 'withdraw', label: 'Списания' },
           { id: 'adjustment', label: 'Пополнения' }
         ];
-
         container.innerHTML = `
           ${buildHistoryChartsHtml(isPro)}
-
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
             ${filterDefs
               .map((f) => {
@@ -2704,7 +2415,6 @@
               })
               .join('')}
           </div>
-
           <section class="space-y-2.5">
             ${
               filtered.length === 0
@@ -2720,7 +2430,6 @@
                           : entry.kind === 'adjustment'
                           ? 'Пополнение цели'
                           : 'Распределение';
-
                       return `
                         <article class="surface-card p-3.5 space-y-2">
                           <div class="flex items-start justify-between gap-2">
@@ -2734,7 +2443,6 @@
                                 <span>${escapeHtml(formatFullDateTime(entry.timestamp))}</span>
                               </div>
                             </div>
-
                             <div class="flex items-center gap-1.5 shrink-0">
                               <span class="text-sm font-extrabold tabular-nums" style="color: ${amountColor};">
                                 ${sign}${formatMoney(entry.amount)}
@@ -2751,7 +2459,6 @@
                               </button>
                             </div>
                           </div>
-
                           ${
                             Array.isArray(entry.items) && entry.items.length > 0
                               ? `<div class="pt-1.5 border-t space-y-1 text-xs" style="border-color: var(--border-hairline); color: var(--text-sub);">
@@ -2777,11 +2484,9 @@
           </section>
         `;
       }
-
       function renderProTab(container) {
         const trialActive = isTrialCurrentlyActive();
         const chosen = TARIFFS.find((t) => t.id === appState.selectedTariffId) || TARIFFS[1];
-
         const proAdvantages = [
           { icon: '♾️', title: 'Безлимитные цели', desc: 'Создавайте неограниченное количество финансовых целей' },
           { icon: '🎛️', title: 'Возможность менять приоритет вручную', desc: 'Точная настройка процентов для Высокого, Среднего и Низкого приоритетов' },
@@ -2789,7 +2494,6 @@
           { icon: '🎨', title: 'Больше цветов и тем оформления', desc: 'Все неоновые оттенки и стили: Кибер-стекло, OLED и Неоновый градиент' },
           { icon: '📄', title: 'Возможность выгрузки месячных отчётов в PDF', desc: 'Экспорт детализированного отчёта по доходам, расходам и целям в один клик' }
         ];
-
         container.innerHTML = `
           <section class="surface-card-neon p-4 space-y-3">
             <div class="flex items-center justify-between gap-2">
@@ -2815,7 +2519,6 @@
                 ${appState.isPro ? 'PRO ACTIVE' : trialActive ? 'ТЕСТ 1 ДЕНЬ' : 'FREE'}
               </span>
             </div>
-
             ${
               trialActive
                 ? `<div class="p-3 rounded-2xl border space-y-2" style="background-color: var(--bg-input); border-color: var(--accent-border);">
@@ -2855,10 +2558,8 @@
                 : ''
             }
           </section>
-
           <section class="surface-card p-4 space-y-2.5">
             <h3 class="text-sm font-bold">Подписка за Telegram Stars</h3>
-
             <div class="grid grid-cols-2 gap-2 pt-1">
               ${TARIFFS.map((t) => {
                 const selected = t.id === chosen.id;
@@ -2890,7 +2591,6 @@
                 `;
               }).join('')}
             </div>
-
             <button
               type="button"
               data-action="open-stars-checkout"
@@ -2900,7 +2600,6 @@
               ${appState.isPro ? `Продлить Pro (${chosen.period}) • ${chosen.stars} ★` : `Оформить на ${chosen.period} • ${chosen.stars} ★`}
             </button>
           </section>
-
           <section class="surface-card p-4 space-y-2.5">
             <h3 class="text-sm font-bold">Преимущества подписки Pro</h3>
             <div class="space-y-2">
@@ -2919,32 +2618,27 @@
           </section>
         `;
       }
-
       /* =====================================================================
          9. Шапка, навигация и обработка событий
          ===================================================================== */
       function syncShellChrome() {
         const isPro = hasActivePro();
-
         document.querySelectorAll('[data-nav-tab]').forEach((btn) => {
           const tab = btn.getAttribute('data-nav-tab');
           const active = tab === appState.activeTab;
           btn.style.backgroundColor = active ? 'var(--accent-soft)' : 'transparent';
           btn.style.color = active ? 'var(--accent)' : 'var(--text-sub)';
         });
-
         const proPill = document.getElementById('pro-status-pill');
         if (proPill) {
           proPill.classList.toggle('hidden', !isPro);
           proPill.textContent = isTrialCurrentlyActive() ? 'PRO • 1 ДЕНЬ' : 'PRO';
         }
-
         const totalBalanceEl = document.getElementById('header-total-balance');
         if (totalBalanceEl) {
           const totalActive = getActiveGoals().reduce((sum, g) => sum + (Number(g.current) || 0), 0);
           totalBalanceEl.textContent = formatMoney(totalActive);
         }
-
         const captions = {
           home: 'Быстрый ввод и расчёт по приоритетам',
           goals: 'Управление целями и прогрессом',
@@ -2957,17 +2651,14 @@
           captionEl.textContent = captions[appState.activeTab] || captions.home;
         }
       }
-
       function renderApp() {
         try {
           checkTrialExpiration(true);
           applyVisualThemes();
           syncShellChrome();
-
           const viewport = document.getElementById('main-viewport');
           if (!viewport) return;
           viewport.className = 'flex-1 overflow-y-auto scroll-thin px-4 pt-3.5 pb-6 space-y-3.5 tab-enter';
-
           switch (appState.activeTab) {
             case 'goals':
               renderGoalsTab(viewport);
@@ -2995,7 +2686,6 @@
           if (viewport) renderHomeTab(viewport);
         }
       }
-
       function bindEvents() {
         document.addEventListener('click', (event) => {
           const target = event.target instanceof Element ? event.target.closest('[data-action], [data-role]') : null;
@@ -3004,7 +2694,6 @@
             if (overlay && event.target === overlay) closeModal();
             return;
           }
-
           const role = target.getAttribute('data-role');
           if (role === 'pick-emoji') {
             const em = target.getAttribute('data-emoji') || '🎯';
@@ -3021,7 +2710,6 @@
             haptic('selection');
             return;
           }
-
           if (role === 'pick-prio') {
             const k = target.getAttribute('data-prio') || 'medium';
             const hidden = document.getElementById('goal-form-priority');
@@ -3040,7 +2728,6 @@
             haptic('selection');
             return;
           }
-
           if (role === 'set-adjust-dir') {
             const dir = target.getAttribute('data-dir') === 'withdraw' ? 'withdraw' : 'deposit';
             const form = document.getElementById('goal-adjust-form');
@@ -3068,7 +2755,6 @@
             haptic('selection');
             return;
           }
-
           if (role === 'adjust-preset') {
             const val = target.getAttribute('data-val') || '1000';
             const inp = document.getElementById('adjust-form-amount');
@@ -3076,10 +2762,8 @@
             haptic('impact', 'light');
             return;
           }
-
           const action = target.getAttribute('data-action');
           if (!action) return;
-
           switch (action) {
             case 'switch-tab':
               appState.activeTab = target.getAttribute('data-tab') || 'home';
@@ -3087,11 +2771,9 @@
               haptic('selection');
               renderApp();
               break;
-
             case 'close-modal':
               closeModal();
               break;
-
             case 'add-amount-preset': {
               const add = Number(target.getAttribute('data-preset')) || 0;
               const cur = Math.max(0, Math.floor(Number(appState.draftAmount) || 0));
@@ -3105,14 +2787,12 @@
               showToast(`+${formatMoney(add)} к сумме`, '+');
               break;
             }
-
             case 'pick-source':
               appState.draftSource = target.getAttribute('data-source') || '';
               persistState(true);
               haptic('selection');
               renderApp();
               break;
-
             case 'clear-draft':
               appState.draftAmount = '';
               appState.manualOverrides = {};
@@ -3121,7 +2801,6 @@
               if (inputEl) inputEl.value = '';
               updateHomePreviewDom();
               break;
-
             case 'clear-fixed-reserve':
               appState.settings.fixedReserveAmount = 0;
               appState.manualOverrides = {};
@@ -3130,49 +2809,40 @@
               if (resInp) resInp.value = '0';
               showToast('Фикс-резерв очищен', '✓');
               break;
-
             case 'reset-overrides':
               appState.manualOverrides = {};
               persistState(true);
               updateHomePreviewDom();
               showToast('Ручные правки сброшены', '✓');
               break;
-
             case 'execute-distribution':
               executeDistribution();
               break;
-
             case 'open-new-goal':
               openGoalEditorModal(null);
               break;
-
             case 'edit-goal': {
               const g = appState.goals.find((item) => item.id === target.getAttribute('data-goal-id'));
               if (g) openGoalEditorModal(g);
               break;
             }
-
             case 'delete-goal':
               deleteGoalById(target.getAttribute('data-goal-id'));
               break;
-
             case 'toggle-archive-goal':
               toggleGoalArchive(target.getAttribute('data-goal-id'));
               break;
-
             case 'set-goals-filter':
               appState.goalsFilter = target.getAttribute('data-filter') || 'active';
               persistState(true);
               renderApp();
               break;
-
             case 'open-adjust-modal':
               openGoalAdjustModal(
                 target.getAttribute('data-goal-id'),
                 target.getAttribute('data-direction') || 'deposit'
               );
               break;
-
             case 'select-free-mode': {
               const modeId = target.getAttribute('data-mode-id');
               const modeObj = FREE_MODES.find((m) => m.id === modeId);
@@ -3187,12 +2857,10 @@
               }
               break;
             }
-
             case 'locked-pro-feature':
               haptic('notification', 'warning');
               showToast('Ручная настройка приоритетов доступна с подпиской Pro', '🔒');
               break;
-
             case 'balance-priorities-100': {
               if (!hasActivePro()) return;
               const pr = appState.settings.priorities;
@@ -3212,7 +2880,6 @@
               showToast('Проценты выровнены до 100%', '✓');
               break;
             }
-
             case 'select-style-theme': {
               const styleId = target.getAttribute('data-style-id') || 'neon';
               const styleObj = STYLE_THEMES.find((s) => s.id === styleId);
@@ -3229,7 +2896,6 @@
               showToast(`Стиль: ${styleObj.title}`, '✦');
               break;
             }
-
             case 'select-color-theme': {
               const colorId = target.getAttribute('data-color-id') || 'purple';
               const colorObj = NEON_COLORS.find((c) => c.id === colorId);
@@ -3246,7 +2912,6 @@
               showToast(`Цвет: ${colorObj.title}`, '✦');
               break;
             }
-
             case 'select-currency':
               appState.settings.currency = target.getAttribute('data-currency') || '₽';
               persistState(true);
@@ -3254,57 +2919,46 @@
               renderApp();
               showToast(`Валюта: ${appState.settings.currency}`, '✓');
               break;
-
             case 'set-history-filter':
               appState.historyFilter = target.getAttribute('data-filter') || 'all';
               persistState(true);
               renderApp();
               break;
-
             case 'delete-history-entry':
               deleteHistoryEntry(target.getAttribute('data-tx-id'));
               break;
-
             case 'export-monthly-pdf':
               exportMonthlyPdfReport();
               break;
-
             case 'start-pro-trial-1d':
               startOneDayProTrial();
               break;
-
             case 'finish-trial-now':
               rollbackExpiredTrial(false);
               break;
-
             case 'select-tariff':
-              appState.selectedTariffId = target.getAttribute('data-tariff-id') || '3m';
+              appState.selectedTariffId = target.getAttribute('data-tariff-id') || 'month3';
               persistState(true);
               haptic('selection');
               renderApp();
               break;
-
             case 'open-stars-checkout': {
               const tariff = TARIFFS.find((t) => t.id === target.getAttribute('data-tariff-id')) || TARIFFS[1];
               openStarsCheckoutModal(tariff);
               break;
             }
-
             case 'confirm-stars-payment': {
               const tariff = TARIFFS.find((t) => t.id === target.getAttribute('data-tariff-id')) || TARIFFS[1];
               payWithTelegramStars(tariff);
               break;
             }
-
             default:
               break;
           }
         });
-
         document.addEventListener('input', (event) => {
           const el = event.target instanceof Element ? event.target : null;
           if (!el) return;
-
           if (el.id === 'draft-amount-input') {
             const digitsOnly = String(el.value || '').replace(/\D+/g, '');
             if (el.value !== digitsOnly) {
@@ -3316,13 +2970,11 @@
             updateHomePreviewDom();
             return;
           }
-
           if (el.id === 'draft-source-input') {
             appState.draftSource = el.value;
             persistState(true);
             return;
           }
-
           if (el.id === 'fixed-reserve-input') {
             const cleaned = Math.max(0, Math.floor(Number(String(el.value || '').replace(/\D+/g, '')) || 0));
             appState.settings.fixedReserveAmount = cleaned;
@@ -3330,7 +2982,6 @@
             persistState(true);
             return;
           }
-
           const role = el.getAttribute('data-role');
           if (role === 'prio-range' && hasActivePro()) {
             const pKey = el.getAttribute('data-prio-key');
@@ -3346,11 +2997,9 @@
             }
           }
         });
-
         document.addEventListener('change', (event) => {
           const el = event.target instanceof Element ? event.target : null;
           if (!el) return;
-
           if (el.id === 'goal-form-nolimit') {
             const box = document.getElementById('goal-target-box');
             if (box) {
@@ -3359,7 +3008,6 @@
             }
             return;
           }
-
           const role = el.getAttribute('data-role');
           if (role === 'manual-override') {
             const gId = el.getAttribute('data-goal-id');
@@ -3371,7 +3019,6 @@
             }
             return;
           }
-
           if (role === 'toggle-setting') {
             const key = el.getAttribute('data-setting-key');
             if (key && Object.prototype.hasOwnProperty.call(appState.settings, key)) {
@@ -3392,12 +3039,10 @@
             }
           }
         });
-
         document.addEventListener('submit', (event) => {
           const form = event.target instanceof HTMLFormElement ? event.target : null;
           if (!form) return;
           event.preventDefault();
-
           if (form.id === 'goal-editor-form') {
             const editingId = form.getAttribute('data-editing-id') || null;
             saveGoalForm(
@@ -3413,7 +3058,6 @@
             );
             return;
           }
-
           if (form.id === 'goal-adjust-form') {
             executeGoalAdjust(
               form.getAttribute('data-goal-id'),
@@ -3424,7 +3068,6 @@
           }
         });
       }
-
       /* =====================================================================
          10. Безопасный запуск приложения и инициализация Telegram WebApp
          ===================================================================== */
@@ -3440,7 +3083,6 @@
           }
         } catch (_) {}
       }
-
       function initApp() {
         try {
           checkTrialExpiration(true);
@@ -3454,11 +3096,9 @@
             renderApp();
           } catch (_) {}
         }
-
         initTelegramWebAppSafe();
         syncStateFromServerOnStart(false);
       }
-
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initApp);
       } else {
