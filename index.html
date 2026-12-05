@@ -516,36 +516,36 @@
         }
       ];
 
-      const TARIFFS = [
-        {
-          id: '1m',
-          period: '1 месяц',
-          stars: 249,
-          discountBadge: null,
-          subtitle: 'Базовый доступ ко всем Pro-функциям'
-        },
-        {
-          id: '3m',
-          period: '3 месяца',
-          stars: 699,
-          discountBadge: 'Скидка -7%',
-          subtitle: 'Оптимально на квартал'
-        },
-        {
-          id: '6m',
-          period: '6 месяцев',
-          stars: 1299,
-          discountBadge: 'Скидка -14%',
-          subtitle: 'Полгода системного контроля'
-        },
-        {
-          id: '1y',
-          period: '1 год',
-          stars: 2299,
-          discountBadge: 'Скидка -23%',
-          subtitle: 'Максимальная выгода на 12 месяцев'
-        }
-      ];
+ const TARIFFS = [
+  {
+    id: 'month1',
+    period: '1 месяц',
+    stars: 249,
+    discountBadge: null,
+    subtitle: 'Базовый доступ ко всем Pro-функциям'
+  },
+  {
+    id: 'month3',
+    period: '3 месяца',
+    stars: 699,
+    discountBadge: 'Скидка -7%',
+    subtitle: 'Оптимально на квартал'
+  },
+  {
+    id: 'month6',
+    period: '6 месяцев',
+    stars: 1299,
+    discountBadge: 'Скидка -14%',
+    subtitle: 'Полгода системного контроля'
+  },
+  {
+    id: 'year1',
+    period: '1 год',
+    stars: 2299,
+    discountBadge: 'Скидка -23%',
+    subtitle: 'Максимальная выгода на 12 месяцев'
+  }
+];
 
       const EMOJIS = ['🛡️', '✈️', '🚗', '🏠', '💻', '📈', '🎓', '💎', '🩺', '🎁'];
       const SOURCES = ['Зарплата', 'Фриланс', 'Перевод', 'Премия'];
@@ -562,7 +562,7 @@
           proPlanLabel: null,
           proTrialEndsAt: null,
           preTrialSnapshot: null,
-          selectedTariffId: '3m',
+          selectedTariffId: 'month3',
           draftAmount: '5000',
           draftSource: 'Зарплата',
           manualOverrides: {},
