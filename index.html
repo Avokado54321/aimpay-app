@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="aimpay-api-url" content="" />
+  <meta name="aimpay-api-url" content="https://aimpay-backend-alexandr54321.waw0.amvera.tech" />
   <title>AimPay — Telegram Mini App</title>
   <!-- Подключение Telegram WebApp SDK для работы внутри Telegram Mini App -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -390,10 +390,8 @@
       let storageWarningShown = false;
       let remoteSyncTimer = null;
       let isApplyingRemoteState = false;
+      let isPayingStars = false;
 
-      /**
-       * Читает данные из localStorage при наличии доступа или из Map-фолбэка.
-       */
       function safeGet(key) {
         try {
           if (window.localStorage) {
@@ -408,9 +406,6 @@
         return memoryFallbackStorage.has(key) ? memoryFallbackStorage.get(key) : null;
       }
 
-      /**
-       * Записывает данные в Map-фолбэк и пытается сохранить в localStorage.
-       */
       function safeSet(key, val) {
         memoryFallbackStorage.set(key, String(val));
         try {
@@ -427,9 +422,6 @@
         return false;
       }
 
-      /**
-       * Возвращает базовый URL сервера синхронизации по user.id или null, если не задан.
-       */
       function getSyncApiBaseUrl() {
         try {
           if (typeof window.AIMPAY_API_URL === 'string' && window.AIMPAY_API_URL.trim()) {
@@ -446,9 +438,6 @@
         return null;
       }
 
-      /**
-       * Безопасно извлекает initData из Telegram.WebApp.
-       */
       function getTelegramInitData() {
         try {
           const tg = window.Telegram && window.Telegram.WebApp;
@@ -459,9 +448,6 @@
         return '';
       }
 
-      /**
-       * Безопасно извлекает числовой/строковый Telegram user.id из initDataUnsafe.
-       */
       function getTelegramUserId() {
         try {
           const tg = window.Telegram && window.Telegram.WebApp;
@@ -665,9 +651,6 @@
         };
       }
 
-      /**
-       * Безопасно объединяет сохранённое состояние с defaultState по схеме версии.
-       */
       function mergeState(rawParsed) {
         const base = createDefaultState();
         if (!rawParsed || typeof rawParsed !== 'object') return base;
@@ -815,9 +798,6 @@
       let toastTimer = null;
       let trialTicker = null;
 
-      /**
-       * Отправляет актуальное состояние на сервер по user.id (PUT /api/state) с debounce 450мс.
-       */
       function scheduleRemoteSync() {
         if (isApplyingRemoteState) return;
         const baseUrl = getSyncApiBaseUrl();
@@ -841,19 +821,14 @@
               },
               body: JSON.stringify({ state: payloadState })
             });
-          } catch (_) {
-            // Тихий фолбэк при отсутствии сети или недоступном сервере
-          }
+          } catch (_) {}
         }, SYNC_DEBOUNCE_MS);
       }
 
-      /**
-       * Загружает состояние с сервера по user.id (GET /api/state) и применяет, если оно новее локального.
-       */
-      async function syncStateFromServerOnStart() {
+      async function syncStateFromServerOnStart(forceApply = false) {
         const baseUrl = getSyncApiBaseUrl();
         const initData = getTelegramInitData();
-        if (!baseUrl || !initData) return;
+        if (!baseUrl || !initData) return false;
 
         try {
           const res = await fetch(`${baseUrl}/api/state`, {
@@ -862,33 +837,126 @@
               'x-telegram-init-data': initData
             }
           });
-          if (!res || !res.ok) return;
+          if (!res || !res.ok) return false;
 
           const data = await res.json();
-          if (!data || !data.ok || !data.hasRemoteState || !data.state || typeof data.state !== 'object') {
-            return;
-          }
+          if (!data || !data.ok) return false;
 
           const remoteUpdatedAt = Math.max(
             Number(data.updatedAt) || 0,
-            Number(data.state.updatedAt) || 0
+            Number(data.state && data.state.updatedAt) || 0
           );
           const localUpdatedAt = Number(appState.updatedAt) || 0;
 
-          if (remoteUpdatedAt > localUpdatedAt) {
+          if (data.hasRemoteState && data.state && typeof data.state === 'object' && (forceApply || remoteUpdatedAt > localUpdatedAt)) {
             isApplyingRemoteState = true;
             appState = mergeState({
               ...data.state,
-              updatedAt: remoteUpdatedAt
+              updatedAt: Math.max(remoteUpdatedAt, Date.now())
             });
+            if (typeof data.isPro === 'boolean') {
+              appState.isPro = data.isPro;
+            }
+            if (typeof data.proPlanLabel === 'string' && data.proPlanLabel) {
+              appState.proPlanLabel = data.proPlanLabel;
+            }
             safeSet(STORAGE_KEY, JSON.stringify(appState));
             checkTrialExpiration(true);
             renderApp();
             isApplyingRemoteState = false;
+            return true;
+          }
+
+          if (typeof data.isPro === 'boolean' && data.isPro !== appState.isPro) {
+            appState.isPro = data.isPro;
+            if (typeof data.proPlanLabel === 'string') {
+              appState.proPlanLabel = data.proPlanLabel;
+            }
+            safeSet(STORAGE_KEY, JSON.stringify(appState));
+            renderApp();
+            return true;
           }
         } catch (_) {
           isApplyingRemoteState = false;
-          // Тихий фолбэк при офлайне или недоступном API
+        }
+        return false;
+      }
+
+      async function payWithTelegramStars(tariff) {
+        if (isPayingStars) return;
+        const baseUrl = getSyncApiBaseUrl();
+        const initData = getTelegramInitData();
+        const tg = window.Telegram && window.Telegram.WebApp;
+
+        if (!baseUrl) {
+          haptic('notification', 'warning');
+          showToast('Не настроен адрес сервера бэкенда', '!');
+          return;
+        }
+
+        if (!initData || !tg || typeof tg.openInvoice !== 'function') {
+          haptic('notification', 'warning');
+          showToast('Откройте мини-приложение внутри Telegram для оплаты звёздами', '★');
+          return;
+        }
+
+        isPayingStars = true;
+        showToast('Создаём счёт в Telegram Stars...', '★');
+
+        try {
+          const res = await fetch(`${baseUrl}/api/stars/create-invoice`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-telegram-init-data': initData
+            },
+            body: JSON.stringify({
+              tariffId: tariff.id,
+              period: tariff.period,
+              stars: tariff.stars
+            })
+          });
+
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data || !data.ok || !data.invoiceLink) {
+            isPayingStars = false;
+            haptic('notification', 'error');
+            showToast(data && data.error ? String(data.error) : 'Не удалось создать счёт на оплату', '!');
+            return;
+          }
+
+          closeModal();
+
+          tg.openInvoice(data.invoiceLink, async (status) => {
+            isPayingStars = false;
+            if (status === 'paid') {
+              appState.isPro = true;
+              appState.proPlanLabel = `${tariff.period} (${tariff.stars} ★)`;
+              appState.proTrialEndsAt = null;
+              appState.preTrialSnapshot = null;
+              persistState(true);
+              haptic('notification', 'success');
+              renderApp();
+              showToast(`Подписка Pro оформлена на ${tariff.period}!`, '⭐');
+
+              setTimeout(() => {
+                syncStateFromServerOnStart(true);
+              }, 800);
+            } else if (status === 'cancelled') {
+              haptic('selection');
+              showToast('Оплата отменена', 'ℹ');
+            } else if (status === 'failed') {
+              haptic('notification', 'error');
+              showToast('Ошибка при проведении оплаты звёздами', '!');
+            } else {
+              haptic('selection');
+              showToast('Окно оплаты закрыто', 'ℹ');
+            }
+          });
+        } catch (_) {
+          isPayingStars = false;
+          haptic('notification', 'error');
+          showToast('Ошибка связи с сервером оплаты', '!');
         }
       }
 
@@ -1087,7 +1155,7 @@
       }
 
       /* =====================================================================
-         5. Калькулятор распределения (режим фикс-резерва + остаток %, перелив >100%, правки)
+         5. Калькулятор распределения
          ===================================================================== */
       function getActiveGoals() {
         return appState.goals.filter((g) => !g.archived);
@@ -1917,7 +1985,6 @@
         const hasOverrides = Object.keys(appState.manualOverrides || {}).length > 0;
 
         container.innerHTML = `
-          <!-- Карточка ввода суммы поступления с кнопкой Очистить строго внутри границы -->
           <section class="surface-card-neon p-4 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-sub);">
@@ -1944,7 +2011,6 @@
               <span class="text-xl font-bold shrink-0" style="color: var(--accent);">${escapeHtml(appState.settings.currency)}</span>
             </div>
 
-            <!-- Быстрые пресеты -->
             <div class="grid grid-cols-4 gap-1.5">
               ${PRESETS.map(
                 (preset) => `<button type="button" data-action="add-amount-preset" data-preset="${preset}" class="py-2 px-1 rounded-xl text-xs font-bold tabular-nums border transition" style="background-color: var(--bg-surface-2); color: var(--text-main); border-color: var(--border-hairline);">+${formatMoney(
@@ -1954,7 +2020,6 @@
               ).join('')}
             </div>
 
-            <!-- Чипсы источника -->
             <div class="flex flex-wrap gap-1.5">
               ${SOURCES.map((src) => {
                 const active = (appState.draftSource || '').trim() === src;
@@ -1987,7 +2052,6 @@
             </div>
           </section>
 
-          <!-- Контейнер предпросмотра -->
           <section id="home-preview-host" class="surface-card p-4 space-y-3"></section>
         `;
 
@@ -2033,7 +2097,6 @@
               : ''
           }
 
-          <!-- Переключатель Активные / Архив -->
           <div class="grid grid-cols-2 gap-1.5">
             <button
               type="button"
@@ -2059,7 +2122,6 @@
             </button>
           </div>
 
-          <!-- Карточки целей -->
           <section class="space-y-2.5">
             ${
               displayedGoals.length === 0
@@ -2183,7 +2245,6 @@
         const isExact100 = sumPct === 100;
 
         container.innerHTML = `
-          <!-- Настройки приоритетов -->
           <section class="surface-card p-4 space-y-3">
             <div class="flex items-start justify-between gap-2">
               <div>
@@ -2203,7 +2264,6 @@
               }
             </div>
 
-            <!-- Карточки режимов: проценты внутри рамки карточки -->
             <div class="grid grid-cols-2 gap-2">
               ${FREE_MODES.map((mode) => {
                 const selected = appState.activeModeId === mode.id;
@@ -2232,7 +2292,6 @@
               }).join('')}
             </div>
 
-            <!-- Ручная настройка процентов приоритетов -->
             <div class="space-y-2 pt-1">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-bold" style="color: var(--text-sub);">Ручная настройка процентов</span>
@@ -2278,7 +2337,6 @@
                 .join('')}
             </div>
 
-            <!-- Режим: фикс-резерв затем остаток % (с кнопкой Очистить внутри карточки) -->
             <div class="p-3 rounded-2xl border space-y-2.5" style="background-color: var(--bg-input); border-color: var(--border-hairline);">
               <label class="flex items-center justify-between gap-3 cursor-pointer">
                 <div>
@@ -2325,7 +2383,6 @@
               }
             </div>
 
-            <!-- Общие тумблеры логики -->
             <label class="flex items-center justify-between gap-3 p-3 rounded-2xl border cursor-pointer" style="background-color: var(--bg-input); border-color: var(--border-hairline);">
               <div>
                 <div class="text-xs font-bold">Умный перелив остатка</div>
@@ -2357,7 +2414,6 @@
             </label>
           </section>
 
-          <!-- Стили оформления -->
           <section class="surface-card p-4 space-y-3">
             <div>
               <h2 class="text-sm font-bold">Стиль оформления</h2>
@@ -2396,7 +2452,6 @@
               }).join('')}
             </div>
 
-            <!-- Палитра неоновых цветов -->
             <div class="pt-1 space-y-2">
               <div class="text-xs font-bold" style="color: var(--text-sub);">Неоновый акцент</div>
               <div class="grid grid-cols-2 gap-2">
@@ -2436,7 +2491,6 @@
             </div>
           </section>
 
-          <!-- Валюта -->
           <section class="surface-card p-4 space-y-2.5">
             <h2 class="text-sm font-bold">Валюта отображения</h2>
             <div class="grid grid-cols-4 gap-1.5">
@@ -2640,7 +2694,6 @@
         container.innerHTML = `
           ${buildHistoryChartsHtml(isPro)}
 
-          <!-- Фильтры истории -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
             ${filterDefs
               .map((f) => {
@@ -2654,7 +2707,6 @@
               .join('')}
           </div>
 
-          <!-- Лента операций -->
           <section class="space-y-2.5">
             ${
               filtered.length === 0
@@ -2741,7 +2793,6 @@
         ];
 
         container.innerHTML = `
-          <!-- Статус Pro и 1-дневный тест подписки -->
           <section class="surface-card-neon p-4 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
@@ -2807,7 +2858,6 @@
             }
           </section>
 
-          <!-- Тарифные планы в Telegram Stars (249 / 699 / 1299 / 2299) -->
           <section class="surface-card p-4 space-y-2.5">
             <h3 class="text-sm font-bold">Подписка за Telegram Stars</h3>
 
@@ -2853,7 +2903,6 @@
             </button>
           </section>
 
-          <!-- Преимущества подписки Pro -->
           <section class="surface-card p-4 space-y-2.5">
             <h3 class="text-sm font-bold">Преимущества подписки Pro</h3>
             <div class="space-y-2">
@@ -3245,15 +3294,7 @@
 
             case 'confirm-stars-payment': {
               const tariff = TARIFFS.find((t) => t.id === target.getAttribute('data-tariff-id')) || TARIFFS[1];
-              appState.isPro = true;
-              appState.proPlanLabel = `${tariff.period} (${tariff.stars} ★)`;
-              appState.proTrialEndsAt = null;
-              appState.preTrialSnapshot = null;
-              persistState(true);
-              closeModal();
-              haptic('notification', 'success');
-              renderApp();
-              showToast(`Подписка Pro оформлена на ${tariff.period}!`, '⭐');
+              payWithTelegramStars(tariff);
               break;
             }
 
@@ -3399,9 +3440,7 @@
           if (typeof tg.expand === 'function') {
             tg.expand();
           }
-        } catch (_) {
-          // Безопасный пропуск, если SDK недоступен в обычном браузере
-        }
+        } catch (_) {}
       }
 
       function initApp() {
@@ -3419,9 +3458,7 @@
         }
 
         initTelegramWebAppSafe();
-
-        // Неблокирующая синхронизация с сервером по user.id при наличии API URL и initData
-        syncStateFromServerOnStart();
+        syncStateFromServerOnStart(false);
       }
 
       if (document.readyState === 'loading') {
