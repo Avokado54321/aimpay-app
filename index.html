@@ -916,10 +916,10 @@
           });
 
           const data = await res.json().catch(() => ({}));
-          if (!res.ok || !data || !data.ok || !data.invoiceLink) {
+          if (!res.ok || !data || !data || !data.invoiceLink) {
             isPayingStars = false;
             haptic('notification', 'error');
-            showToast(data && data.error ? String(data.error) : 'Не удалось создать счёт на оплату', '!');
+            showToast(data && data.error ? String(data.error) : 'Ошибка сервера(‘ + res.status + ‘)', '!');
             return;
           }
 
