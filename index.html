@@ -5,17 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="aimpay-api-url" content="https://aimpay-backend-alexandr54321.waw0.amvera.tech" />
   <title>AimPay — Telegram Mini App</title>
-  <!-- Подключение Telegram WebApp SDK для работы внутри Telegram Mini App -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <!-- Подключение Tailwind CSS для адаптивной сетки и типографики -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* =========================================================================
-       1. Неоновые цветовые палитры (6 акцентов: базовый фиолетовый + 5 Pro)
-       ========================================================================= */
     :root,
     [data-color="purple"] {
       --accent: #B565FF;
@@ -65,9 +60,6 @@
       --accent-glow: rgba(250, 204, 21, 0.34);
       --btn-ink: #171202;
     }
-    /* =========================================================================
-       2. Стили тем оформления (Глубокий неон + 3 стиля Pro)
-       ========================================================================= */
     :root,
     [data-style="neon"] {
       --bg-app: #09080F;
@@ -202,13 +194,11 @@
   </style>
 </head>
 <body class="min-h-screen w-full flex items-center justify-center sm:p-4">
-  <!-- Мобильный контейнер Telegram Mini App -->
   <div
     id="app-shell"
     class="w-full max-w-[480px] h-screen sm:h-[852px] sm:max-h-[94vh] flex flex-col relative sm:rounded-[32px] sm:border overflow-hidden"
     style="border-color: var(--border-hairline); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);"
   >
-    <!-- Верхняя шапка с неоновым логотипом цель-молния -->
     <header
       class="px-4 pt-3.5 pb-3 flex items-center justify-between gap-2 border-b shrink-0 z-20"
       style="background: var(--bg-surface); backdrop-filter: var(--card-blur); border-color: var(--border-hairline);"
@@ -218,7 +208,6 @@
           class="w-9 h-9 rounded-2xl flex items-center justify-center shrink-0"
           style="background-color: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); box-shadow: 0 0 14px -2px var(--accent-glow);"
         >
-          <!-- Неоновый логотип: прицел-цель и молния -->
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8" stroke-dasharray="38 8" />
             <path d="M12 2.5V5M12 19V21.5M2.5 12H5M19 12H21.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
@@ -241,7 +230,6 @@
           </p>
         </div>
       </div>
-      <!-- Сводка баланса целей в шапке -->
       <div class="text-right shrink-0">
         <div class="text-[10px] uppercase tracking-wider" style="color: var(--text-muted);">В целях</div>
         <div id="header-total-balance" class="text-xs font-extrabold tabular-nums" style="color: var(--accent);">
@@ -249,7 +237,28 @@
         </div>
       </div>
     </header>
-    <!-- Всплывающее уведомление -->
+
+    <!-- Плашка-предупреждение, когда до конца подписки остаётся 1 день (<= 24 часов) -->
+    <div
+      id="pro-expiring-banner"
+      class="hidden px-4 py-2 border-b flex items-center justify-between gap-2 shrink-0 z-20"
+      style="background-color: rgba(250, 204, 21, 0.12); border-color: rgba(250, 204, 21, 0.35); color: #FACC15;"
+    >
+      <div class="text-[11px] font-semibold leading-snug min-w-0">
+        <span>⏳ До окончания подписки Pro остался </span>
+        <span id="pro-expiring-timer" class="font-extrabold tabular-nums">менее 1 дня</span>
+      </div>
+      <button
+        type="button"
+        data-action="switch-tab"
+        data-tab="pro"
+        class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold uppercase shrink-0"
+        style="background-color: #FACC15; color: #171202;"
+      >
+        Продлить
+      </button>
+    </div>
+
     <div
       id="toast-host"
       class="pointer-events-none fixed sm:absolute top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-[420px] transition-all duration-200 opacity-0 -translate-y-2"
@@ -262,69 +271,39 @@
         <span id="toast-badge" class="shrink-0 font-extrabold" style="color: var(--accent);">✓</span>
       </div>
     </div>
-    <!-- Прокручиваемая рабочая область -->
+
     <main
       id="main-viewport"
       class="flex-1 overflow-y-auto scroll-thin px-4 pt-3.5 pb-6 space-y-3.5"
     ></main>
-    <!-- Нижний таббар (5 вкладок) -->
+
     <nav
       aria-label="Вкладки приложения"
       class="shrink-0 grid grid-cols-5 gap-1 px-1.5 pt-1.5 pb-2 border-t z-20"
       style="background: var(--bg-surface); backdrop-filter: var(--card-blur); border-color: var(--border-hairline);"
     >
-      <button
-        type="button"
-        data-action="switch-tab"
-        data-tab="home"
-        data-nav-tab="home"
-        class="flex flex-col items-center justify-center py-1.5 rounded-xl gap-0.5 transition"
-      >
+      <button type="button" data-action="switch-tab" data-tab="home" data-nav-tab="home" class="flex flex-col items-center justify-center py-1.5 rounded-xl gap-0.5 transition">
         <span class="text-base leading-none">🏠</span>
         <span class="text-[10px] font-semibold tracking-tight">Главная</span>
       </button>
-      <button
-        type="button"
-        data-action="switch-tab"
-        data-tab="goals"
-        data-nav-tab="goals"
-        class="flex flex-col items-center justify-center py-1.5 rounded-xl gap-0.5 transition"
-      >
+      <button type="button" data-action="switch-tab" data-tab="goals" data-nav-tab="goals" class="flex flex-col items-center justify-center py-1.5 rounded-xl gap-0.5 transition">
         <span class="text-base leading-none">🎯</span>
         <span class="text-[10px] font-semibold tracking-tight">Цели</span>
       </button>
-      <button
-        type="button"
-        data-action="switch-tab"
-        data-tab="settings"
-        data-nav-tab="settings"
-        class="flex flex-col items-center justify-center py-1.5 rounded-xl gap-0.5 transition"
-      >
+      <button type="button" data-action="switch-tab" data-tab="settings" data-nav-tab="settings" class="flex flex-col items-center justify-center py-1.5 rounded-xl gap-0.5 transition">
         <span class="text-base leading-none">⚙️</span>
         <span class="text-[10px] font-semibold tracking-tight">Настройки</span>
       </button>
-      <button
-        type="button"
-        data-action="switch-tab"
-        data-tab="history"
-        data-nav-tab="history"
-        class="flex flex-col items-center justify-center py-1.5 rounded-xl gap-0.5 transition"
-      >
+      <button type="button" data-action="switch-tab" data-tab="history" data-nav-tab="history" class="flex flex-col items-center justify-center py-1.5 rounded-xl gap-0.5 transition">
         <span class="text-base leading-none">📜</span>
         <span class="text-[10px] font-semibold tracking-tight">История</span>
       </button>
-      <button
-        type="button"
-        data-action="switch-tab"
-        data-tab="pro"
-        data-nav-tab="pro"
-        class="flex flex-col items-center justify-center py-1.5 rounded-xl gap-0.5 transition"
-      >
+      <button type="button" data-action="switch-tab" data-tab="pro" data-nav-tab="pro" class="flex flex-col items-center justify-center py-1.5 rounded-xl gap-0.5 transition">
         <span class="text-base leading-none">⭐</span>
         <span class="text-[10px] font-semibold tracking-tight">Pro</span>
       </button>
     </nav>
-    <!-- Модальное окно -->
+
     <div
       id="modal-overlay"
       class="hidden fixed sm:absolute inset-0 z-40 flex items-end sm:items-center justify-center p-3"
@@ -339,22 +318,44 @@
       ></div>
     </div>
   </div>
+
   <script>
     (function () {
       'use strict';
-      /* =====================================================================
-         1. Версионирование схемы, безопасное хранилище и синхронизация по user.id
-         ===================================================================== */
-      const STATE_SCHEMA_VERSION = 4;
-      const STORAGE_KEY = 'aimpay_tma_state_v4';
+      const STATE_SCHEMA_VERSION = 5;
+      const STORAGE_KEY = 'aimpay_tma_state_v5';
       const FREE_ACTIVE_GOALS_LIMIT = 3;
-      const TRIAL_DURATION_MS = 24 * 60 * 60 * 1000; // 1 день (24 часа)
+      const TRIAL_DURATION_MS = 24 * 60 * 60 * 1000;
+      const ONE_DAY_MS = 24 * 60 * 60 * 1000;
       const SYNC_DEBOUNCE_MS = 450;
       const memoryFallbackStorage = new Map();
       let storageWarningShown = false;
       let remoteSyncTimer = null;
       let isApplyingRemoteState = false;
       let isPayingStars = false;
+      let onboardingStep = 0;
+
+      const ONBOARDING_SLIDES = [
+        {
+          badge: 'ШАГ 1 ИЗ 3',
+          icon: '🎯',
+          title: 'Создайте цели и выберите приоритет',
+          text: 'Добавьте копилки — например, на подушку безопасности, технику или поездку — и отметьте высокий, средний или низкий приоритет.'
+        },
+        {
+          badge: 'ШАГ 2 ИЗ 3',
+          icon: '⚡',
+          title: 'Вносите доход — AimPay распределит сам',
+          text: 'Введите сумму поступления на главной вкладке. Приложение поделит её по процентам приоритетов, учтёт лимиты целей и перенесёт остаток.'
+        },
+        {
+          badge: 'ШАГ 3 ИЗ 3',
+          icon: '📜',
+          title: 'Следите за прогрессом и историей',
+          text: 'Пополняйте или списывайте средства по конкретным целям, проверяйте историю операций и при желании подключайте Pro за Telegram Stars.'
+        }
+      ];
+
       function safeGet(key) {
         try {
           if (window.localStorage) {
@@ -368,6 +369,7 @@
         }
         return memoryFallbackStorage.has(key) ? memoryFallbackStorage.get(key) : null;
       }
+
       function safeSet(key, val) {
         memoryFallbackStorage.set(key, String(val));
         try {
@@ -383,6 +385,7 @@
         }
         return false;
       }
+
       function getSyncApiBaseUrl() {
         try {
           if (typeof window.AIMPAY_API_URL === 'string' && window.AIMPAY_API_URL.trim()) {
@@ -398,6 +401,7 @@
         } catch (_) {}
         return null;
       }
+
       function getTelegramInitData() {
         try {
           const tg = window.Telegram && window.Telegram.WebApp;
@@ -407,6 +411,7 @@
         } catch (_) {}
         return '';
       }
+
       function getTelegramUserId() {
         try {
           const tg = window.Telegram && window.Telegram.WebApp;
@@ -416,15 +421,14 @@
           return '';
         }
       }
-      /* =====================================================================
-         2. Справочники тем, цветов, режимов и тарифов
-         ===================================================================== */
+
       const STYLE_THEMES = [
         { id: 'neon', title: 'Глубокий неон', desc: 'Базовый контрастный стиль', pro: false },
         { id: 'glass', title: 'Кибер-стекло', desc: 'Полупрозрачные карточки и свечение', pro: true },
         { id: 'oled', title: 'Ультра-тёмный OLED', desc: 'Абсолютно чёрный фон #000', pro: true },
         { id: 'gradient', title: 'Неоновый градиент', desc: 'Мягкие переливы и контуры', pro: true }
       ];
+
       const NEON_COLORS = [
         { id: 'purple', title: 'Чёрно-фиолетовый', hex: '#B565FF', pro: false },
         { id: 'green', title: 'Чёрно-зелёный', hex: '#00FF88', pro: true },
@@ -433,83 +437,38 @@
         { id: 'pink', title: 'Малиново-розовый', hex: '#FF2E93', pro: true },
         { id: 'gold', title: 'Золотой неон', hex: '#FACC15', pro: true }
       ];
+
       const PRIORITIES = {
-        high: {
-          key: 'high',
-          label: 'Высокий',
-          bg: 'rgba(244, 63, 94, 0.15)',
-          color: '#FB7185',
-          border: 'rgba(244, 63, 94, 0.35)'
-        },
-        medium: {
-          key: 'medium',
-          label: 'Средний',
-          bg: 'rgba(250, 204, 21, 0.14)',
-          color: '#FACC15',
-          border: 'rgba(250, 204, 21, 0.35)'
-        },
-        low: {
-          key: 'low',
-          label: 'Низкий',
-          bg: 'rgba(56, 189, 248, 0.15)',
-          color: '#38BDF8',
-          border: 'rgba(56, 189, 248, 0.35)'
-        }
+        high: { key: 'high', label: 'Высокий', bg: 'rgba(244, 63, 94, 0.15)', color: '#FB7185', border: 'rgba(244, 63, 94, 0.35)' },
+        medium: { key: 'medium', label: 'Средний', bg: 'rgba(250, 204, 21, 0.14)', color: '#FACC15', border: 'rgba(250, 204, 21, 0.35)' },
+        low: { key: 'low', label: 'Низкий', bg: 'rgba(56, 189, 248, 0.15)', color: '#38BDF8', border: 'rgba(56, 189, 248, 0.35)' }
       };
+
       const FREE_MODES = [
-        {
-          id: 'base',
-          name: 'Базовый',
-          desc: 'Сбалансированный рост',
-          priorities: { high: 50, medium: 30, low: 20 }
-        },
-        {
-          id: 'savings',
-          name: 'Накопление',
-          desc: 'Упор на главные цели',
-          priorities: { high: 65, medium: 25, low: 10 }
-        }
+        { id: 'base', name: 'Базовый', desc: 'Сбалансированный рост', priorities: { high: 50, medium: 30, low: 20 } },
+        { id: 'savings', name: 'Накопление', desc: 'Упор на главные цели', priorities: { high: 65, medium: 25, low: 10 } }
       ];
+
       const TARIFFS = [
-        {
-          id: 'month1',
-          period: '1 месяц',
-          stars: 249,
-          discountBadge: null,
-          subtitle: 'Базовый доступ ко всем Pro-функциям'
-        },
-        {
-          id: 'month3',
-          period: '3 месяца',
-          stars: 699,
-          discountBadge: 'Скидка -7%',
-          subtitle: 'Оптимально на квартал'
-        },
-        {
-          id: 'month6',
-          period: '6 месяцев',
-          stars: 1299,
-          discountBadge: 'Скидка -14%',
-          subtitle: 'Полгода системного контроля'
-        },
-        {
-          id: 'year1',
-          period: '1 год',
-          stars: 2299,
-          discountBadge: 'Скидка -23%',
-          subtitle: 'Максимальная выгода на 12 месяцев'
-        }
+        { id: 'month1', period: '1 месяц', days: 30, stars: 249, discountBadge: null, subtitle: 'Базовый доступ ко всем Pro-функциям' },
+        { id: 'month3', period: '3 месяца', days: 90, stars: 699, discountBadge: 'Скидка -7%', subtitle: 'Оптимально на квартал' },
+        { id: 'month6', period: '6 месяцев', days: 180, stars: 1299, discountBadge: 'Скидка -14%', subtitle: 'Полгода системного контроля' },
+        { id: 'year1', period: '1 год', days: 365, stars: 2299, discountBadge: 'Скидка -23%', subtitle: 'Максимальная выгода на 12 месяцев' }
       ];
+
       const EMOJIS = ['🛡️', '✈️', '🚗', '🏠', '💻', '📈', '🎓', '💎', '🩺', '🎁'];
       const SOURCES = ['Зарплата', 'Фриланс', 'Перевод', 'Премия'];
       const PRESETS = [1000, 5000, 10000, 25000];
       const CURRENCIES = ['₽', '$', '€', '₸'];
+
       function createDefaultState() {
         return {
           schemaVersion: STATE_SCHEMA_VERSION,
           updatedAt: 0,
+          hasSeenOnboarding: false,
           activeTab: 'home',
           isPro: false,
+          proExpiresAt: null,
           proPlanLabel: null,
           proTrialEndsAt: null,
           preTrialSnapshot: null,
@@ -538,6 +497,7 @@
           history: []
         };
       }
+
       function mergeState(rawParsed) {
         const base = createDefaultState();
         if (!rawParsed || typeof rawParsed !== 'object') return base;
@@ -552,6 +512,7 @@
           ? rawSettings.colorTheme
           : base.settings.colorTheme;
         const currency = CURRENCIES.includes(rawSettings.currency) ? rawSettings.currency : base.settings.currency;
+
         const safeGoals = Array.isArray(rawParsed.goals)
           ? rawParsed.goals
               .filter((g) => g && typeof g === 'object')
@@ -565,6 +526,7 @@
                 archived: Boolean(g.archived)
               }))
           : [];
+
         const safeHistory = Array.isArray(rawParsed.history)
           ? rawParsed.history
               .filter((tx) => tx && typeof tx === 'object')
@@ -586,6 +548,7 @@
                   : []
               }))
           : [];
+
         const safeOverrides = {};
         if (rawParsed.manualOverrides && typeof rawParsed.manualOverrides === 'object') {
           Object.keys(rawParsed.manualOverrides).forEach((k) => {
@@ -595,12 +558,23 @@
             }
           });
         }
+
+        const expiresAt =
+          rawParsed.proExpiresAt !== null &&
+          rawParsed.proExpiresAt !== undefined &&
+          Number.isFinite(Number(rawParsed.proExpiresAt)) &&
+          Number(rawParsed.proExpiresAt) > 0
+            ? Number(rawParsed.proExpiresAt)
+            : null;
+
         const trialEnds =
           rawParsed.proTrialEndsAt !== null &&
           rawParsed.proTrialEndsAt !== undefined &&
-          Number.isFinite(Number(rawParsed.proTrialEndsAt))
+          Number.isFinite(Number(rawParsed.proTrialEndsAt)) &&
+          Number(rawParsed.proTrialEndsAt) > 0
             ? Number(rawParsed.proTrialEndsAt)
             : null;
+
         const snap =
           rawParsed.preTrialSnapshot && typeof rawParsed.preTrialSnapshot === 'object'
             ? {
@@ -618,13 +592,21 @@
                 }
               }
             : null;
+
         const updatedAt = Number.isFinite(Number(rawParsed.updatedAt)) ? Number(rawParsed.updatedAt) : 0;
+        const hasSeenOnboarding =
+          rawParsed.hasSeenOnboarding !== undefined
+            ? Boolean(rawParsed.hasSeenOnboarding)
+            : safeGoals.length > 0 || safeHistory.length > 0;
+
         return {
           ...base,
           schemaVersion: STATE_SCHEMA_VERSION,
           updatedAt,
+          hasSeenOnboarding,
           activeTab,
           isPro: Boolean(rawParsed.isPro),
+          proExpiresAt: expiresAt,
           proPlanLabel: typeof rawParsed.proPlanLabel === 'string' ? rawParsed.proPlanLabel : null,
           proTrialEndsAt: trialEnds,
           preTrialSnapshot: snap,
@@ -660,6 +642,7 @@
           history: safeHistory
         };
       }
+
       function loadState() {
         try {
           const raw = safeGet(STORAGE_KEY);
@@ -669,9 +652,11 @@
           return createDefaultState();
         }
       }
+
       let appState = loadState();
       let toastTimer = null;
       let trialTicker = null;
+
       function scheduleRemoteSync() {
         if (isApplyingRemoteState) return;
         const baseUrl = getSyncApiBaseUrl();
@@ -692,11 +677,12 @@
                 'Content-Type': 'application/json',
                 'x-telegram-init-data': initData
               },
-              body: JSON.stringify({ state: payloadState })
+              body: JSON.stringify({ state: payloadState, updatedAt: payloadState.updatedAt })
             });
           } catch (_) {}
         }, SYNC_DEBOUNCE_MS);
       }
+
       async function syncStateFromServerOnStart(forceApply = false) {
         const baseUrl = getSyncApiBaseUrl();
         const initData = getTelegramInitData();
@@ -716,30 +702,40 @@
             Number(data.state && data.state.updatedAt) || 0
           );
           const localUpdatedAt = Number(appState.updatedAt) || 0;
+          const serverProUntil = Number(data.proUntil) > 0 ? Number(data.proUntil) : null;
+
           if (data.hasRemoteState && data.state && typeof data.state === 'object' && (forceApply || remoteUpdatedAt > localUpdatedAt)) {
             isApplyingRemoteState = true;
             appState = mergeState({
               ...data.state,
+              isPro: typeof data.isPro === 'boolean' ? data.isPro : data.state.isPro,
+              proExpiresAt: serverProUntil || data.state.proExpiresAt || null,
+              proPlanLabel: data.proPlanLabel || data.state.proPlanLabel || null,
               updatedAt: Math.max(remoteUpdatedAt, Date.now())
             });
-            if (typeof data.isPro === 'boolean') {
-              appState.isPro = data.isPro;
-            }
-            if (typeof data.proPlanLabel === 'string' && data.proPlanLabel) {
-              appState.proPlanLabel = data.proPlanLabel;
-            }
             safeSet(STORAGE_KEY, JSON.stringify(appState));
-            checkTrialExpiration(true);
+            checkExpirationAndRollback(true);
             renderApp();
             isApplyingRemoteState = false;
             return true;
           }
+
+          let changed = false;
           if (typeof data.isPro === 'boolean' && data.isPro !== appState.isPro) {
             appState.isPro = data.isPro;
-            if (typeof data.proPlanLabel === 'string') {
-              appState.proPlanLabel = data.proPlanLabel;
-            }
+            changed = true;
+          }
+          if (serverProUntil && serverProUntil !== appState.proExpiresAt) {
+            appState.proExpiresAt = serverProUntil;
+            changed = true;
+          }
+          if (typeof data.proPlanLabel === 'string' && data.proPlanLabel && data.proPlanLabel !== appState.proPlanLabel) {
+            appState.proPlanLabel = data.proPlanLabel;
+            changed = true;
+          }
+          if (changed) {
             safeSet(STORAGE_KEY, JSON.stringify(appState));
+            checkExpirationAndRollback(true);
             renderApp();
             return true;
           }
@@ -748,6 +744,7 @@
         }
         return false;
       }
+
       async function payWithTelegramStars(tariff) {
         if (isPayingStars) return;
         const baseUrl = getSyncApiBaseUrl();
@@ -772,9 +769,7 @@
               'Content-Type': 'application/json',
               'x-telegram-init-data': initData
             },
-            body: JSON.stringify({
-              planId: tariff.id
-            })
+            body: JSON.stringify({ planId: tariff.id })
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok || !data || !data.invoiceLink) {
@@ -787,7 +782,10 @@
           tg.openInvoice(data.invoiceLink, async (status) => {
             isPayingStars = false;
             if (status === 'paid') {
+              const now = Date.now();
+              const baseTime = appState.proExpiresAt && appState.proExpiresAt > now ? appState.proExpiresAt : now;
               appState.isPro = true;
+              appState.proExpiresAt = baseTime + (Number(tariff.days) || 30) * ONE_DAY_MS;
               appState.proPlanLabel = `${tariff.period} (${tariff.stars} ★)`;
               appState.proTrialEndsAt = null;
               appState.preTrialSnapshot = null;
@@ -816,6 +814,7 @@
           showToast(msg, '!');
         }
       }
+
       function persistState(touchTimestamp = true) {
         if (touchTimestamp && !isApplyingRemoteState) {
           appState.updatedAt = Date.now();
@@ -825,19 +824,43 @@
         } catch (_) {}
         scheduleRemoteSync();
       }
+
       /* =====================================================================
-         3. 1-дневный тест Pro с сохранением и восстановлением настроек
+         Сроки подписки Pro, тест на 1 день, предупреждение за 1 день и откат
          ===================================================================== */
-      function hasActivePro() {
-        if (appState.isPro) return true;
-        if (appState.proTrialEndsAt && Date.now() < appState.proTrialEndsAt) {
-          return true;
+      function isPaidProActive() {
+        if (!appState.isPro) return false;
+        if (appState.proExpiresAt && Date.now() >= Number(appState.proExpiresAt)) {
+          return false;
         }
-        return false;
+        return true;
       }
+
       function isTrialCurrentlyActive() {
-        return !appState.isPro && Boolean(appState.proTrialEndsAt && Date.now() < appState.proTrialEndsAt);
+        return !isPaidProActive() && Boolean(appState.proTrialEndsAt && Date.now() < Number(appState.proTrialEndsAt));
       }
+
+      function hasActivePro() {
+        return isPaidProActive() || isTrialCurrentlyActive();
+      }
+
+      function getRemainingProMs() {
+        const now = Date.now();
+        if (isPaidProActive() && appState.proExpiresAt) {
+          return Math.max(0, Number(appState.proExpiresAt) - now);
+        }
+        if (isTrialCurrentlyActive() && appState.proTrialEndsAt) {
+          return Math.max(0, Number(appState.proTrialEndsAt) - now);
+        }
+        return 0;
+      }
+
+      function isExpiringWithinOneDay() {
+        if (!hasActivePro()) return false;
+        const rem = getRemainingProMs();
+        return rem > 0 && rem <= ONE_DAY_MS;
+      }
+
       function formatCountdown(msRemaining) {
         const totalSec = Math.max(0, Math.floor(msRemaining / 1000));
         const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
@@ -845,32 +868,50 @@
         const s = String(totalSec % 60).padStart(2, '0');
         return `${h}:${m}:${s}`;
       }
-      function rollbackExpiredTrial(silent = false) {
+
+      function formatRemainingShort(msRemaining) {
+        const totalMinutes = Math.max(1, Math.ceil(msRemaining / 60000));
+        const days = Math.floor(totalMinutes / (60 * 24));
+        const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
+        if (days > 1) return `${days} дн. ${hours} ч.`;
+        if (days === 1) return `1 день ${hours} ч.`;
+        if (hours >= 1) return `${hours} ч.`;
+        return `${totalMinutes} мин.`;
+      }
+
+      function rollbackToFreeSettings(reasonMessage, silent = false) {
         const snap = appState.preTrialSnapshot;
+        appState.isPro = false;
+        appState.proExpiresAt = null;
+        appState.proPlanLabel = null;
         appState.proTrialEndsAt = null;
         appState.preTrialSnapshot = null;
+        appState.settings.fixedReserveEnabled = false;
+
         if (snap && typeof snap === 'object') {
           appState.settings.styleTheme = snap.styleTheme || 'neon';
           appState.settings.colorTheme = snap.colorTheme || 'purple';
           appState.activeModeId = snap.activeModeId === 'savings' ? 'savings' : 'base';
           const modeObj = FREE_MODES.find((m) => m.id === appState.activeModeId) || FREE_MODES[0];
-          appState.settings.priorities = snap.priorities
-            ? { ...snap.priorities }
-            : { ...modeObj.priorities };
+          appState.settings.priorities = snap.priorities ? { ...snap.priorities } : { ...modeObj.priorities };
         } else {
           appState.settings.styleTheme = 'neon';
           appState.settings.colorTheme = 'purple';
           appState.activeModeId = 'base';
           appState.settings.priorities = { high: 50, medium: 30, low: 20 };
         }
+
         const styleDef = STYLE_THEMES.find((s) => s.id === appState.settings.styleTheme);
         if (!styleDef || styleDef.pro) appState.settings.styleTheme = 'neon';
+
         const colorDef = NEON_COLORS.find((c) => c.id === appState.settings.colorTheme);
         if (!colorDef || colorDef.pro) appState.settings.colorTheme = 'purple';
+
         if (appState.activeModeId !== 'base' && appState.activeModeId !== 'savings') {
           appState.activeModeId = 'base';
           appState.settings.priorities = { high: 50, medium: 30, low: 20 };
         }
+
         let activeSeen = 0;
         appState.goals.forEach((g) => {
           if (!g.archived) {
@@ -884,16 +925,23 @@
         persistState(true);
         if (!silent) {
           renderApp();
-          showToast('Тест Pro (1 день) завершён — настройки возвращены к исходным', '↺');
+          showToast(reasonMessage || 'Срок Pro закончился — настройки возвращены в базовые', '↺');
         }
       }
-      function checkTrialExpiration(silent = false) {
-        if (!appState.isPro && appState.proTrialEndsAt && Date.now() >= appState.proTrialEndsAt) {
-          rollbackExpiredTrial(silent);
+
+      function checkExpirationAndRollback(silent = false) {
+        const now = Date.now();
+        if (appState.isPro && appState.proExpiresAt && now >= Number(appState.proExpiresAt)) {
+          rollbackToFreeSettings('Срок подписки Pro истёк — настройки возвращены в Free', silent);
+          return true;
+        }
+        if (!isPaidProActive() && appState.proTrialEndsAt && now >= Number(appState.proTrialEndsAt)) {
+          rollbackToFreeSettings('Тест Pro (1 день) завершён — настройки возвращены к исходным', silent);
           return true;
         }
         return false;
       }
+
       function startOneDayProTrial() {
         if (hasActivePro()) return;
         appState.preTrialSnapshot = {
@@ -908,22 +956,89 @@
         renderApp();
         showToast('Тестовый доступ Pro активирован на 1 день (24 часа)!', '⭐');
       }
+
+      function syncExpiringBanner() {
+        const banner = document.getElementById('pro-expiring-banner');
+        const timerEl = document.getElementById('pro-expiring-timer');
+        if (!banner || !timerEl) return;
+        if (isExpiringWithinOneDay()) {
+          const rem = getRemainingProMs();
+          banner.classList.remove('hidden');
+          timerEl.textContent = isTrialCurrentlyActive()
+            ? formatCountdown(rem)
+            : formatRemainingShort(rem);
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+
       function startTrialCountdownTicker() {
         if (trialTicker) clearInterval(trialTicker);
         trialTicker = setInterval(() => {
           try {
-            if (checkTrialExpiration(false)) return;
+            if (checkExpirationAndRollback(false)) return;
+            syncExpiringBanner();
             if (isTrialCurrentlyActive()) {
               const timerEl = document.getElementById('trial-countdown-value');
               if (timerEl && appState.proTrialEndsAt) {
-                timerEl.textContent = formatCountdown(appState.proTrialEndsAt - Date.now());
+                timerEl.textContent = formatCountdown(Number(appState.proTrialEndsAt) - Date.now());
               }
             }
           } catch (_) {}
         }, 1000);
       }
+
       /* =====================================================================
-         4. Форматирование, уведомления, темы и виброотклик
+         Онбординг при первом входе (карточки) и повторный просмотр
+         ===================================================================== */
+      function buildOnboardingModalHtml(stepIndex) {
+        const total = ONBOARDING_SLIDES.length;
+        const safeIdx = Math.max(0, Math.min(total - 1, stepIndex));
+        const slide = ONBOARDING_SLIDES[safeIdx];
+        const isLast = safeIdx === total - 1;
+
+        return `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full" style="background-color: var(--accent-soft); color: var(--accent);">${slide.badge}</span>
+            <button type="button" data-action="finish-onboarding" class="text-xs font-semibold px-2 py-1 rounded-lg" style="color: var(--text-muted);">Пропустить</button>
+          </div>
+          <div class="p-4 rounded-2xl border text-center space-y-2.5" style="background-color: var(--bg-input); border-color: var(--border-hairline);">
+            <div class="text-4xl">${slide.icon}</div>
+            <h2 class="text-base font-extrabold leading-snug">${escapeHtml(slide.title)}</h2>
+            <p class="text-xs leading-relaxed" style="color: var(--text-sub);">${escapeHtml(slide.text)}</p>
+          </div>
+          <div class="flex items-center justify-center gap-1.5 py-0.5">
+            ${ONBOARDING_SLIDES.map((_, idx) => {
+              const active = idx === safeIdx;
+              return `<span class="h-1.5 rounded-full transition-all ${active ? 'w-6' : 'w-1.5'}" style="background-color: ${active ? 'var(--accent)' : 'var(--border-hairline)'};"></span>`;
+            }).join('')}
+          </div>
+          <div class="flex items-center gap-2">
+            ${
+              safeIdx > 0
+                ? `<button type="button" data-action="onboarding-prev" class="px-4 py-3 rounded-2xl text-xs font-bold border" style="background-color: var(--bg-input); color: var(--text-sub); border-color: var(--border-hairline);">Назад</button>`
+                : ''
+            }
+            <button type="button" data-action="${isLast ? 'finish-onboarding' : 'onboarding-next'}" class="flex-1 py-3 rounded-2xl text-sm font-extrabold btn-neon">
+              ${isLast ? 'Начать работу' : 'Далее'}
+            </button>
+          </div>
+        `;
+      }
+
+      function openOnboardingModal(startStep = 0) {
+        onboardingStep = Math.max(0, Math.min(ONBOARDING_SLIDES.length - 1, startStep));
+        openModal(buildOnboardingModalHtml(onboardingStep));
+      }
+
+      function maybeOpenFirstRunOnboarding() {
+        if (!appState.hasSeenOnboarding) {
+          openOnboardingModal(0);
+        }
+      }
+
+      /* =====================================================================
+         Форматирование, уведомления, темы и виброотклик
          ===================================================================== */
       function escapeHtml(str) {
         return String(str ?? '')
@@ -932,12 +1047,14 @@
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;');
       }
+
       function formatMoney(amount, withCurrency = true) {
         const clean = Math.round(Number(amount) || 0);
         const sign = clean < 0 ? '−' : '';
         const abs = Math.abs(clean).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
         return withCurrency ? `${sign}${abs} ${appState.settings.currency}` : `${sign}${abs}`;
       }
+
       function formatFullDateTime(ts) {
         try {
           return new Date(ts).toLocaleString('ru-RU', {
@@ -951,6 +1068,7 @@
           return '';
         }
       }
+
       function showToast(text, badge = '✓') {
         const host = document.getElementById('toast-host');
         const textEl = document.getElementById('toast-text');
@@ -966,6 +1084,7 @@
           host.classList.add('opacity-0', '-translate-y-2');
         }, 2600);
       }
+
       function haptic(kind = 'impact', style = 'light') {
         if (!appState.settings.haptic) return;
         try {
@@ -980,18 +1099,21 @@
           }
         } catch (_) {}
       }
+
       function applyVisualThemes() {
         const colorValid = NEON_COLORS.some((c) => c.id === appState.settings.colorTheme);
         const styleValid = STYLE_THEMES.some((s) => s.id === appState.settings.styleTheme);
         document.documentElement.setAttribute('data-color', colorValid ? appState.settings.colorTheme : 'purple');
         document.documentElement.setAttribute('data-style', styleValid ? appState.settings.styleTheme : 'neon');
       }
+
       /* =====================================================================
-         5. Калькулятор распределения
+         Калькулятор распределения
          ===================================================================== */
       function getActiveGoals() {
         return appState.goals.filter((g) => !g.archived);
       }
+
       function getDistributablePool(rawAmount) {
         const totalInput = Math.max(0, Math.floor(Number(rawAmount) || 0));
         if (hasActivePro() && appState.settings.fixedReserveEnabled) {
@@ -1000,6 +1122,7 @@
         }
         return totalInput;
       }
+
       function computeDistribution(rawAmount) {
         const totalInput = getDistributablePool(rawAmount);
         const activeGoals = getActiveGoals();
@@ -1097,8 +1220,9 @@
         });
         return draftItems.map(({ exact, ...clean }) => clean);
       }
+
       /* =====================================================================
-         6. Операции с целями, историей и PDF-отчётом
+         Операции с целями, историей и PDF-отчётом
          ===================================================================== */
       function executeDistribution() {
         const inputAmount = Math.max(0, Math.floor(Number(appState.draftAmount) || 0));
@@ -1149,6 +1273,7 @@
         renderApp();
         showToast(`Распределено ${formatMoney(distributedTotal)}`, '⚡');
       }
+
       function executeGoalAdjust(goalId, direction, rawAmount, note) {
         const goal = appState.goals.find((g) => g.id === goalId);
         const absAmount = Math.max(0, Math.floor(Number(rawAmount) || 0));
@@ -1169,31 +1294,18 @@
         appState.history.unshift({
           id: 'tx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
           kind: isWithdraw ? 'withdraw' : 'adjustment',
-          source:
-            (note || '').trim() ||
-            (isWithdraw ? `Списание • ${goal.title}` : `Пополнение • ${goal.title}`),
+          source: (note || '').trim() || (isWithdraw ? `Списание • ${goal.title}` : `Пополнение • ${goal.title}`),
           amount: absAmount,
           timestamp: Date.now(),
-          items: [
-            {
-              goalId: goal.id,
-              goalTitle: goal.title,
-              emoji: goal.emoji,
-              delta: signedDelta
-            }
-          ]
+          items: [{ goalId: goal.id, goalTitle: goal.title, emoji: goal.emoji, delta: signedDelta }]
         });
         persistState(true);
         closeModal();
         haptic('notification', 'success');
         renderApp();
-        showToast(
-          isWithdraw
-            ? `Списано ${formatMoney(absAmount)} из «${goal.title}»`
-            : `Пополнено на ${formatMoney(absAmount)}`,
-          '✓'
-        );
+        showToast(isWithdraw ? `Списано ${formatMoney(absAmount)} из «${goal.title}»` : `Пополнено на ${formatMoney(absAmount)}`, '✓');
       }
+
       function deleteHistoryEntry(txId) {
         const idx = appState.history.findIndex((tx) => tx.id === txId);
         if (idx === -1) return;
@@ -1211,13 +1323,9 @@
         persistState(true);
         haptic('notification', 'success');
         renderApp();
-        showToast(
-          tx.kind === 'withdraw'
-            ? 'Списание удалено, средства возвращены в цель'
-            : 'Операция удалена, балансы целей пересчитаны',
-          '🗑️'
-        );
+        showToast(tx.kind === 'withdraw' ? 'Списание удалено, средства возвращены в цель' : 'Операция удалена, балансы целей пересчитаны', '🗑️');
       }
+
       function deleteGoalById(goalId) {
         const idx = appState.goals.findIndex((g) => g.id === goalId);
         if (idx === -1) return;
@@ -1232,6 +1340,7 @@
         renderApp();
         showToast(`Цель «${removed.title}» удалена`, '🗑️');
       }
+
       function saveGoalForm(data, editingId) {
         const title = (data.title || '').trim();
         if (!title) {
@@ -1279,6 +1388,7 @@
         haptic('notification', 'success');
         renderApp();
       }
+
       function toggleGoalArchive(goalId) {
         const goal = appState.goals.find((g) => g.id === goalId);
         if (!goal) return;
@@ -1293,6 +1403,7 @@
         renderApp();
         showToast(goal.archived ? `«${goal.title}» перенесена в архив` : `«${goal.title}» восстановлена`, '✓');
       }
+
       function exportMonthlyPdfReport() {
         if (!hasActivePro()) {
           appState.activeTab = 'pro';
@@ -1411,8 +1522,9 @@
           showToast('Не удалось открыть окно печати в текущем окружении', '!');
         }
       }
+
       /* =====================================================================
-         7. Модальные окна
+         Модальные окна
          ===================================================================== */
       function openModal(html) {
         const overlay = document.getElementById('modal-overlay');
@@ -1421,10 +1533,12 @@
         dialog.innerHTML = html;
         overlay.classList.remove('hidden');
       }
+
       function closeModal() {
         const overlay = document.getElementById('modal-overlay');
         if (overlay) overlay.classList.add('hidden');
       }
+
       function openGoalEditorModal(goal = null) {
         const isEdit = Boolean(goal);
         const emoji = goal ? goal.emoji : '🎯';
@@ -1527,6 +1641,7 @@
           </form>
         `);
       }
+
       function openGoalAdjustModal(goalId, direction = 'deposit') {
         const goal = appState.goals.find((g) => g.id === goalId);
         if (!goal) return;
@@ -1595,6 +1710,7 @@
           </form>
         `);
       }
+
       function openStarsCheckoutModal(tariff) {
         openModal(`
           <div class="flex items-center justify-between">
@@ -1624,8 +1740,9 @@
           </button>
         `);
       }
+
       /* =====================================================================
-         8. Рендер пяти вкладок
+         Рендер пяти вкладок
          ===================================================================== */
       function updateHomePreviewDom() {
         const numericInput = Math.max(0, Math.floor(Number(appState.draftAmount) || 0));
@@ -1668,7 +1785,9 @@
           }
           ${
             previewRows.length === 0
-              ? `<div class="py-5 text-center text-xs" style="color: var(--text-muted);">Нет активных целей. Создайте цель во вкладке «Цели».</div>`
+              ? `<div class="py-5 text-center text-xs space-y-2" style="color: var(--text-muted);">
+                  <div>Нет активных целей. Создайте цель во вкладке «Цели».</div>
+                </div>`
               : `<div class="space-y-2.5">
                   ${previewRows
                     .map((row) => {
@@ -1734,6 +1853,7 @@
           </button>
         `;
       }
+
       function renderHomeTab(container) {
         const p = appState.settings.priorities;
         const numericInput = Math.max(0, Math.floor(Number(appState.draftAmount) || 0));
@@ -1805,6 +1925,7 @@
         `;
         updateHomePreviewDom();
       }
+
       function renderGoalsTab(container) {
         const showArchived = appState.goalsFilter === 'archived';
         const displayedGoals = appState.goals.filter((g) => Boolean(g.archived) === showArchived);
@@ -1975,6 +2096,7 @@
           </section>
         `;
       }
+
       function renderSettingsTab(container) {
         const isPro = hasActivePro();
         const pr = appState.settings.priorities;
@@ -2229,8 +2351,23 @@
               }).join('')}
             </div>
           </section>
+          <section class="surface-card p-4 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-xs font-bold">Обучение по приложению</div>
+              <div class="text-[11px]" style="color: var(--text-sub);">Краткая памятка по целям и распределению</div>
+            </div>
+            <button
+              type="button"
+              data-action="open-onboarding"
+              class="px-3 py-2 rounded-xl text-xs font-bold border shrink-0"
+              style="background-color: var(--accent-soft); color: var(--accent); border-color: var(--accent-border);"
+            >
+              Показать обучение
+            </button>
+          </section>
         `;
       }
+
       function buildHistoryChartsHtml(isPro) {
         if (!isPro) {
           return `
@@ -2388,6 +2525,7 @@
           </section>
         `;
       }
+
       function renderHistoryTab(container) {
         const isPro = hasActivePro();
         const filter = appState.historyFilter || 'all';
@@ -2484,7 +2622,9 @@
           </section>
         `;
       }
+
       function renderProTab(container) {
+        const paidActive = isPaidProActive();
         const trialActive = isTrialCurrentlyActive();
         const chosen = TARIFFS.find((t) => t.id === appState.selectedTariffId) || TARIFFS[1];
         const proAdvantages = [
@@ -2494,6 +2634,13 @@
           { icon: '🎨', title: 'Больше цветов и тем оформления', desc: 'Все неоновые оттенки и стили: Кибер-стекло, OLED и Неоновый градиент' },
           { icon: '📄', title: 'Возможность выгрузки месячных отчётов в PDF', desc: 'Экспорт детализированного отчёта по доходам, расходам и целям в один клик' }
         ];
+
+        const statusSubtitle = paidActive
+          ? `${escapeHtml(appState.proPlanLabel || 'Pro')} • действует до ${escapeHtml(formatFullDateTime(appState.proExpiresAt))}`
+          : trialActive
+          ? 'Тестовый период на 1 день активен'
+          : 'Максимум контроля над вашими целями';
+
         container.innerHTML = `
           <section class="surface-card-neon p-4 space-y-3">
             <div class="flex items-center justify-between gap-2">
@@ -2501,22 +2648,14 @@
                 <span class="text-2xl shrink-0">⭐</span>
                 <div class="min-w-0">
                   <h2 class="text-base font-extrabold">Подписка AimPay Pro</h2>
-                  <p class="text-[11px] truncate" style="color: var(--text-sub);">
-                    ${
-                      appState.isPro
-                        ? `Подписка активна • ${escapeHtml(appState.proPlanLabel || 'Pro')}`
-                        : trialActive
-                        ? 'Тестовый период на 1 день активен'
-                        : 'Максимум контроля над вашими целями'
-                    }
-                  </p>
+                  <p class="text-[11px] leading-snug" style="color: var(--text-sub);">${statusSubtitle}</p>
                 </div>
               </div>
               <span
                 class="text-[10px] font-extrabold px-2.5 py-1 rounded-xl border uppercase shrink-0"
                 style="background-color: var(--accent-soft); color: var(--accent); border-color: var(--accent-border);"
               >
-                ${appState.isPro ? 'PRO ACTIVE' : trialActive ? 'ТЕСТ 1 ДЕНЬ' : 'FREE'}
+                ${paidActive ? 'PRO ACTIVE' : trialActive ? 'ТЕСТ 1 ДЕНЬ' : 'FREE'}
               </span>
             </div>
             ${
@@ -2525,7 +2664,7 @@
                     <div class="flex items-center justify-between text-xs">
                       <span style="color: var(--text-sub);">Осталось времени теста:</span>
                       <span id="trial-countdown-value" class="font-extrabold tabular-nums" style="color: var(--accent);">
-                        ${formatCountdown(appState.proTrialEndsAt - Date.now())}
+                        ${formatCountdown(Number(appState.proTrialEndsAt) - Date.now())}
                       </span>
                     </div>
                     <p class="text-[11px]" style="color: var(--text-muted);">
@@ -2540,7 +2679,7 @@
                       Завершить тест сейчас (проверить откат)
                     </button>
                   </div>`
-                : !appState.isPro
+                : !paidActive
                 ? `<div class="p-3 rounded-2xl border space-y-2" style="background-color: var(--bg-input); border-color: var(--border-hairline);">
                     <div class="text-xs font-bold">Тест Pro на 1 день (24 часа)</div>
                     <p class="text-[11px]" style="color: var(--text-sub);">
@@ -2597,7 +2736,7 @@
               data-tariff-id="${escapeHtml(chosen.id)}"
               class="w-full py-3.5 rounded-2xl text-sm font-extrabold tabular-nums btn-neon mt-1"
             >
-              ${appState.isPro ? `Продлить Pro (${chosen.period}) • ${chosen.stars} ★` : `Оформить на ${chosen.period} • ${chosen.stars} ★`}
+              ${paidActive ? `Продлить Pro (${chosen.period}) • ${chosen.stars} ★` : `Оформить на ${chosen.period} • ${chosen.stars} ★`}
             </button>
           </section>
           <section class="surface-card p-4 space-y-2.5">
@@ -2618,8 +2757,9 @@
           </section>
         `;
       }
+
       /* =====================================================================
-         9. Шапка, навигация и обработка событий
+         Шапка, навигация и обработка событий
          ===================================================================== */
       function syncShellChrome() {
         const isPro = hasActivePro();
@@ -2634,6 +2774,7 @@
           proPill.classList.toggle('hidden', !isPro);
           proPill.textContent = isTrialCurrentlyActive() ? 'PRO • 1 ДЕНЬ' : 'PRO';
         }
+        syncExpiringBanner();
         const totalBalanceEl = document.getElementById('header-total-balance');
         if (totalBalanceEl) {
           const totalActive = getActiveGoals().reduce((sum, g) => sum + (Number(g.current) || 0), 0);
@@ -2651,9 +2792,10 @@
           captionEl.textContent = captions[appState.activeTab] || captions.home;
         }
       }
+
       function renderApp() {
         try {
-          checkTrialExpiration(true);
+          checkExpirationAndRollback(true);
           applyVisualThemes();
           syncShellChrome();
           const viewport = document.getElementById('main-viewport');
@@ -2686,12 +2828,13 @@
           if (viewport) renderHomeTab(viewport);
         }
       }
+
       function bindEvents() {
         document.addEventListener('click', (event) => {
           const target = event.target instanceof Element ? event.target.closest('[data-action], [data-role]') : null;
           if (!target) {
             const overlay = document.getElementById('modal-overlay');
-            if (overlay && event.target === overlay) closeModal();
+            if (overlay && event.target === overlay && appState.hasSeenOnboarding) closeModal();
             return;
           }
           const role = target.getAttribute('data-role');
@@ -2770,6 +2913,26 @@
               persistState(true);
               haptic('selection');
               renderApp();
+              break;
+            case 'open-onboarding':
+              haptic('selection');
+              openOnboardingModal(0);
+              break;
+            case 'onboarding-next':
+              haptic('selection');
+              onboardingStep = Math.min(ONBOARDING_SLIDES.length - 1, onboardingStep + 1);
+              openModal(buildOnboardingModalHtml(onboardingStep));
+              break;
+            case 'onboarding-prev':
+              haptic('selection');
+              onboardingStep = Math.max(0, onboardingStep - 1);
+              openModal(buildOnboardingModalHtml(onboardingStep));
+              break;
+            case 'finish-onboarding':
+              appState.hasSeenOnboarding = true;
+              persistState(true);
+              closeModal();
+              haptic('selection');
               break;
             case 'close-modal':
               closeModal();
@@ -2934,7 +3097,7 @@
               startOneDayProTrial();
               break;
             case 'finish-trial-now':
-              rollbackExpiredTrial(false);
+              rollbackToFreeSettings('Тест Pro (1 день) завершён — настройки возвращены к исходным', false);
               break;
             case 'select-tariff':
               appState.selectedTariffId = target.getAttribute('data-tariff-id') || 'month3';
@@ -2956,6 +3119,7 @@
               break;
           }
         });
+
         document.addEventListener('input', (event) => {
           const el = event.target instanceof Element ? event.target : null;
           if (!el) return;
@@ -2997,6 +3161,7 @@
             }
           }
         });
+
         document.addEventListener('change', (event) => {
           const el = event.target instanceof Element ? event.target : null;
           if (!el) return;
@@ -3039,6 +3204,7 @@
             }
           }
         });
+
         document.addEventListener('submit', (event) => {
           const form = event.target instanceof HTMLFormElement ? event.target : null;
           if (!form) return;
@@ -3068,9 +3234,7 @@
           }
         });
       }
-      /* =====================================================================
-         10. Безопасный запуск приложения и инициализация Telegram WebApp
-         ===================================================================== */
+
       function initTelegramWebAppSafe() {
         try {
           const tg = window.Telegram && window.Telegram.WebApp;
@@ -3083,12 +3247,14 @@
           }
         } catch (_) {}
       }
-      function initApp() {
+
+      async function initApp() {
         try {
-          checkTrialExpiration(true);
+          checkExpirationAndRollback(true);
           bindEvents();
           renderApp();
           startTrialCountdownTicker();
+          maybeOpenFirstRunOnboarding();
         } catch (err) {
           console.error('Ошибка инициализации AimPay:', err);
           try {
@@ -3097,8 +3263,10 @@
           } catch (_) {}
         }
         initTelegramWebAppSafe();
-        syncStateFromServerOnStart(false);
+        await syncStateFromServerOnStart(false);
+        maybeOpenFirstRunOnboarding();
       }
+
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initApp);
       } else {
@@ -3108,3 +3276,4 @@
   </script>
 </body>
 </html>
+
