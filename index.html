@@ -530,6 +530,7 @@
           schemaVersion: STATE_SCHEMA_VERSION,
           updatedAt: 0,
           hasSeenOnboarding: false,
+          hasUsedProTrial: false,
           activeTab: 'home',
           isPro: false,
           proExpiresAt: null,
@@ -662,12 +663,15 @@
           rawParsed.hasSeenOnboarding !== undefined
             ? Boolean(rawParsed.hasSeenOnboarding)
             : safeGoals.length > 0 || safeHistory.length > 0;
+        const hasUsedProTrial =
+          Boolean(rawParsed.hasUsedProTrial) || Boolean(trialEnds) || Boolean(snap);
 
         return {
           ...base,
           schemaVersion: STATE_SCHEMA_VERSION,
           updatedAt,
           hasSeenOnboarding,
+          hasUsedProTrial,
           activeTab,
           isPro: Boolean(rawParsed.isPro),
           proExpiresAt: expiresAt,
@@ -772,6 +776,7 @@
             isApplyingRemoteState = true;
             appState = mergeState({
               ...data.state,
+              hasUsedProTrial: Boolean(appState.hasUsedProTrial) || Boolean(data.state.hasUsedProTrial),
               isPro: typeof data.isPro === 'boolean' ? data.isPro : data.state.isPro,
               proExpiresAt: serverProUntil || data.state.proExpiresAt || null,
               proPlanLabel: data.proPlanLabel || data.state.proPlanLabel || null,
@@ -1008,6 +1013,12 @@
 
       function startOneDayProTrial() {
         if (hasActivePro()) return;
+        if (appState.hasUsedProTrial) {
+          haptic('notification', 'warning');
+          showToast('Пробный период на 1 день уже был использован', 'ℹ');
+          return;
+        }
+        appState.hasUsedProTrial = true;
         appState.preTrialSnapshot = {
           styleTheme: appState.settings.styleTheme,
           colorTheme: appState.settings.colorTheme,
@@ -2724,6 +2735,7 @@
       function renderProTab(container) {
         const paidActive = isPaidProActive();
         const trialActive = isTrialCurrentlyActive();
+        const trialAlreadyUsed = Boolean(appState.hasUsedProTrial);
         const chosen = TARIFFS.find((t) => t.id === appState.selectedTariffId) || TARIFFS[1];
         const proAdvantages = [
           { icon: '♾️', title: 'Безлимитные цели', desc: 'Создавайте неограниченное количество финансовых целей' },
@@ -2777,7 +2789,7 @@
                       Завершить тест сейчас (проверить откат)
                     </button>
                   </div>`
-                : !paidActive
+                : !paidActive && !trialAlreadyUsed
                 ? `<div class="p-3 rounded-2xl border space-y-2" style="background-color: var(--bg-input); border-color: var(--border-hairline);">
                     <div class="text-xs font-bold">Тест Pro на 1 день (24 часа)</div>
                     <p class="text-[11px]" style="color: var(--text-sub);">
@@ -2791,6 +2803,10 @@
                     >
                       Попробовать Pro на 1 день
                     </button>
+                  </div>`
+                : !paidActive && trialAlreadyUsed
+                ? `<div class="p-3 rounded-2xl border text-[11px]" style="background-color: var(--bg-input); border-color: var(--border-hairline); color: var(--text-muted);">
+                    Пробный период на 1 день уже был использован. Выберите тариф ниже, чтобы оформить Pro.
                   </div>`
                 : ''
             }
