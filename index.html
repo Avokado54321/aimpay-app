@@ -191,6 +191,37 @@
     .tab-enter {
       animation: tabEnter 0.16s ease-out;
     }
+    @keyframes splashPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 34px -4px var(--accent-glow);
+      }
+      50% {
+        transform: scale(1.035);
+        box-shadow: 0 0 46px 0px var(--accent-glow);
+      }
+    }
+    @keyframes splashBarFill {
+      0% {
+        width: 8%;
+      }
+      100% {
+        width: 100%;
+      }
+    }
+    .splash-logo-pulse {
+      animation: splashPulse 1.5s ease-in-out infinite;
+    }
+    .splash-progress-fill {
+      animation: splashBarFill 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .splash-logo-pulse,
+      .splash-progress-fill {
+        animation: none !important;
+        width: 100% !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen w-full flex items-center justify-center sm:p-4">
@@ -199,6 +230,37 @@
     class="w-full max-w-[480px] h-screen sm:h-[852px] sm:max-h-[94vh] flex flex-col relative sm:rounded-[32px] sm:border overflow-hidden"
     style="border-color: var(--border-hairline); box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);"
   >
+    <!-- Вступительный сплэш-экран с автопереходом -->
+    <div
+      id="splash-screen"
+      aria-hidden="false"
+      class="fixed sm:absolute inset-0 z-50 flex flex-col items-center justify-center px-6 text-center transition-opacity duration-300 opacity-100"
+      style="background-color: var(--bg-app); background-image: radial-gradient(circle at 50% 38%, var(--accent-soft), transparent 62%);"
+    >
+      <div class="max-w-[300px] w-full flex flex-col items-center space-y-5">
+        <div
+          class="w-24 h-24 rounded-[28px] flex items-center justify-center splash-logo-pulse"
+          style="background-color: var(--bg-surface); color: var(--accent); border: 1px solid var(--accent-border);"
+        >
+          <svg width="56" height="56" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+            <circle cx="28" cy="28" r="20" stroke="currentColor" stroke-width="2.4" stroke-dasharray="88 18" />
+            <circle cx="28" cy="28" r="13" stroke="currentColor" stroke-opacity="0.32" stroke-width="1.6" />
+            <path d="M28 4V9.5M28 46.5V52M4 28H9.5M46.5 28H52" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M30.8 15.5L21 29.2H28.2L25.2 40.5L35 26.8H27.8L30.8 15.5Z" fill="currentColor" />
+          </svg>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-2xl font-extrabold tracking-tight" style="color: var(--text-main);">AimPay</div>
+          <p class="text-sm font-semibold" style="color: var(--accent);">Деньги по своим местам</p>
+        </div>
+
+        <div class="w-44 h-1.5 rounded-full overflow-hidden" style="background-color: rgba(255,255,255,0.08);">
+          <div class="h-full progress-neon-bar rounded-full splash-progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
     <header
       class="px-4 pt-3.5 pb-3 flex items-center justify-between gap-2 border-b shrink-0 z-20"
       style="background: var(--bg-surface); backdrop-filter: var(--card-blur); border-color: var(--border-hairline);"
@@ -238,7 +300,6 @@
       </div>
     </header>
 
-    <!-- Плашка-предупреждение, когда до конца подписки остаётся 1 день (<= 24 часов) -->
     <div
       id="pro-expiring-banner"
       class="hidden px-4 py-2 border-b flex items-center justify-between gap-2 shrink-0 z-20"
@@ -327,6 +388,7 @@
       const FREE_ACTIVE_GOALS_LIMIT = 3;
       const TRIAL_DURATION_MS = 24 * 60 * 60 * 1000;
       const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+      const SPLASH_DURATION_MS = 1600;
       const SYNC_DEBOUNCE_MS = 450;
       const memoryFallbackStorage = new Map();
       let storageWarningShown = false;
@@ -334,6 +396,8 @@
       let isApplyingRemoteState = false;
       let isPayingStars = false;
       let onboardingStep = 0;
+      let splashFinished = false;
+      let pendingFirstRunOnboarding = false;
 
       const ONBOARDING_SLIDES = [
         {
@@ -450,10 +514,10 @@
       ];
 
       const TARIFFS = [
-        { id: 'month1', period: '1 месяц', days: 30, stars: 149, discountBadge: null, subtitle: 'Базовый доступ ко всем Pro-функциям' },
-        { id: 'month3', period: '3 месяца', days: 90, stars: 399, discountBadge: 'Скидка -11%', subtitle: 'Оптимально на квартал' },
-        { id: 'month6', period: '6 месяцев', days: 180, stars: 699, discountBadge: 'Скидка -22%', subtitle: 'Полгода системного контроля' },
-        { id: 'year1', period: '1 год', days: 365, stars: 1199, discountBadge: 'Скидка -33%', subtitle: 'Максимальная выгода на 12 месяцев' }
+        { id: 'month1', period: '1 месяц', days: 30, stars: 249, discountBadge: null, subtitle: 'Базовый доступ ко всем Pro-функциям' },
+        { id: 'month3', period: '3 месяца', days: 90, stars: 699, discountBadge: 'Скидка -7%', subtitle: 'Оптимально на квартал' },
+        { id: 'month6', period: '6 месяцев', days: 180, stars: 1299, discountBadge: 'Скидка -14%', subtitle: 'Полгода системного контроля' },
+        { id: 'year1', period: '1 год', days: 365, stars: 2299, discountBadge: 'Скидка -23%', subtitle: 'Максимальная выгода на 12 месяцев' }
       ];
 
       const EMOJIS = ['🛡️', '✈️', '🚗', '🏠', '💻', '📈', '🎓', '💎', '🩺', '🎁'];
@@ -989,8 +1053,36 @@
       }
 
       /* =====================================================================
-         Онбординг при первом входе (карточки) и повторный просмотр
+         Вступительный сплэш-экран и онбординг-карточки
          ===================================================================== */
+      function hideSplashScreen() {
+        if (splashFinished) return;
+        splashFinished = true;
+        const splash = document.getElementById('splash-screen');
+        if (splash) {
+          splash.setAttribute('aria-hidden', 'true');
+          splash.classList.remove('opacity-100');
+          splash.classList.add('opacity-0', 'pointer-events-none');
+          setTimeout(() => {
+            splash.classList.add('hidden');
+          }, 320);
+        }
+        if (pendingFirstRunOnboarding && !appState.hasSeenOnboarding) {
+          pendingFirstRunOnboarding = false;
+          openOnboardingModal(0);
+        }
+      }
+
+      function scheduleSplashAutoDismiss() {
+        const prefersReduced =
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const delay = prefersReduced ? 120 : SPLASH_DURATION_MS;
+        setTimeout(() => {
+          hideSplashScreen();
+        }, delay);
+      }
+
       function buildOnboardingModalHtml(stepIndex) {
         const total = ONBOARDING_SLIDES.length;
         const safeIdx = Math.max(0, Math.min(total - 1, stepIndex));
@@ -1032,9 +1124,15 @@
       }
 
       function maybeOpenFirstRunOnboarding() {
-        if (!appState.hasSeenOnboarding) {
-          openOnboardingModal(0);
+        if (appState.hasSeenOnboarding) {
+          pendingFirstRunOnboarding = false;
+          return;
         }
+        if (!splashFinished) {
+          pendingFirstRunOnboarding = true;
+          return;
+        }
+        openOnboardingModal(0);
       }
 
       /* =====================================================================
@@ -3254,12 +3352,14 @@
           bindEvents();
           renderApp();
           startTrialCountdownTicker();
+          scheduleSplashAutoDismiss();
           maybeOpenFirstRunOnboarding();
         } catch (err) {
           console.error('Ошибка инициализации AimPay:', err);
           try {
             appState = createDefaultState();
             renderApp();
+            hideSplashScreen();
           } catch (_) {}
         }
         initTelegramWebAppSafe();
